@@ -25,6 +25,11 @@ function entrarConPin(caja, largo, titulo, alEnviar){
   const alTeclear = e => { if(!document.body.contains(caja.querySelector('.teclado'))) return removeEventListener('keydown', alTeclear);
     if(/^\d$/.test(e.key)) tecla(e.key); else if(e.key==='Backspace') tecla('⌫'); else if(e.key==='Enter') tecla('✓'); };
   addEventListener('keydown', alTeclear);
+  // también se puede pegar el PIN (Ctrl+V)
+  const alPegar = e => { if(!document.body.contains(caja.querySelector('.teclado'))) return removeEventListener('paste', alPegar);
+    const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, largo);
+    if(t){ e.preventDefault(); pin = t; pintar(); if(pin.length === largo) enviar(); } };
+  addEventListener('paste', alPegar);
 }
 // Ventanas propias (confirm/prompt del navegador no funcionan en todos lados: en algunos regresan "No" solos)
 function ventana(html, botones){

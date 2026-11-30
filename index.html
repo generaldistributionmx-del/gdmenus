@@ -127,7 +127,9 @@ footer .cont{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 /* ventana de entrar */
 dialog{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;width:min(420px,92vw);padding:26px}
 dialog::backdrop{background:#000b}
-dialog input{width:100%;background:#0f0b08;border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:14px;font:600 22px Inter,sans-serif;letter-spacing:2px;text-align:center;margin:12px 0}
+dialog input{width:100%;background:#0f0b08;border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:14px;font:600 22px Inter,sans-serif;letter-spacing:2px;text-align:center;margin:6px 0 4px}
+dialog .lbl{display:block;margin-top:14px;color:var(--crema);font-weight:600}
+dialog .lbl small{color:var(--tenue);font-weight:400}
 </style></head>
 <body>
 
@@ -247,13 +249,15 @@ dialog input{width:100%;background:#0f0b08;border:1px solid var(--borde);color:v
 </div></footer>
 
 <dialog id="dlgEntrar">
-  <h2 style="font-size:26px;margin:0">Entrar a mi menú</h2>
-  <p style="color:var(--tenue);margin:6px 0 0">Escribe tu código de cliente (el que te dimos, por ejemplo <b>a</b>).</p>
-  <input id="codigo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu código">
+  <h2 style="font-size:26px;margin:0">Entrar a mi negocio</h2>
+  <label class="lbl" for="codigo">1. Código de tu negocio <small>(letras, ej. <b>a</b>)</small></label>
+  <input id="codigo" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ej. a">
+  <label class="lbl" for="pin">2. Tu PIN <small>(6 números)</small></label>
+  <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••">
   <div class="error" id="errEntrar"></div>
   <div style="display:grid;gap:10px">
-    <button class="btn" id="irApp" style="justify-content:center">Entrar a mi app (con PIN)</button>
-    <button class="btn sec" id="irMenu" style="justify-content:center">Sólo ver mi menú</button>
+    <button class="btn" id="irApp" style="justify-content:center">Entrar</button>
+    <button class="btn sec" id="irMenu" style="justify-content:center">Sólo ver mi menú (sin PIN)</button>
     <button class="btn sec" id="cerrar" style="justify-content:center;border-color:#ffffff30;color:var(--tenue)">Cancelar</button>
   </div>
 </dialog>
@@ -264,19 +268,33 @@ const dlg = document.getElementById('dlgEntrar'), cod = document.getElementById(
 const abrir = e => { e && e.preventDefault(); errE.textContent = ''; dlg.showModal(); cod.focus(); };
 document.getElementById('abrirEntrar').onclick = abrir; document.getElementById('abrirEntrar2').onclick = abrir;
 document.getElementById('cerrar').onclick = () => dlg.close();
+const pinI = document.getElementById('pin');
+function codigoLimpio(){ return cod.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, ''); }
+async function existe(c){
+  const r = await fetch('/api/menu/' + c);
+  return r.ok;
+}
 async function ir(destino){
-  const c = cod.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
-  if(!c){ errE.textContent = 'Escribe tu código.'; return; }
-  errE.textContent = 'Buscando…';
+  const c = codigoLimpio();
+  if(!c){ errE.textContent = 'Escribe el código de tu negocio (ej. a).'; cod.focus(); return; }
+  if(/^\d{4,}$/.test(c)){ errE.textContent = 'Eso parece tu PIN. En la casilla 1 va el código de tu negocio (letras, ej. a); el PIN va en la casilla 2.'; cod.value = ''; cod.focus(); return; }
+  errE.textContent = 'Revisando…';
   try{
-    const r = await fetch('/api/menu/' + c);
-    if(!r.ok){ errE.textContent = 'No encontramos ese código. Revísalo o pregúntanos.'; return; }
-  }catch(e){ errE.textContent = 'Sin conexión. Intenta de nuevo.'; return; }
-  location.href = destino === 'app' ? '/dueno.html?n=' + c : '/menu.html?n=' + c;
+    if(!await existe(c)){ errE.textContent = 'No encontramos el código "' + c + '". Revísalo o pregúntanos.'; return; }
+    if(destino === 'menu'){ location.href = '/menu.html?n=' + c; return; }
+    const pin = pinI.value.trim();
+    if(!/^\d{6}$/.test(pin)){ errE.textContent = 'Escribe tu PIN de 6 números en la casilla 2.'; pinI.focus(); return; }
+    const r = await fetch('/api/dueno/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: c, pin }) });
+    const d = await r.json();
+    if(!r.ok){ errE.textContent = d.error || 'No se pudo entrar'; pinI.value = ''; pinI.focus(); return; }
+    try{ sessionStorage.setItem('tok-' + c, d.token); }catch(e){}
+    location.href = '/dueno.html?n=' + c;
+  }catch(e){ errE.textContent = 'Sin conexión. Intenta de nuevo.'; }
 }
 document.getElementById('irApp').onclick = () => ir('app');
 document.getElementById('irMenu').onclick = () => ir('menu');
-cod.onkeydown = e => { if(e.key === 'Enter') ir('app'); };
+cod.onkeydown = e => { if(e.key === 'Enter') pinI.focus(); };
+pinI.onkeydown = e => { if(e.key === 'Enter') ir('app'); };
 
 document.getElementById('form').onsubmit = async e => {
   e.preventDefault();
