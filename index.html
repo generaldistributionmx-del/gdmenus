@@ -90,8 +90,9 @@ nav.menu a{text-decoration:none}nav.menu a:hover{color:var(--crema)}
 .pie-demo{color:var(--tenue);font-size:14px;margin-top:10px;text-align:center}
 
 /* planes */
-.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
-@media (max-width:900px){.planes{grid-template-columns:1fr}}
+.planes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+@media (max-width:1100px){.planes{grid-template-columns:1fr 1fr}}@media (max-width:640px){.planes{grid-template-columns:1fr}}
+.plan.wa{border:2px solid #25d366}.plan.wa h3{color:#7ee2a2}
 .plan{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:28px;display:flex;flex-direction:column}
 .plan.top{border:2px solid var(--naranja);position:relative}
 .plan.top:before{content:"El más pedido";position:absolute;top:-13px;left:24px;background:var(--naranja);color:#1b0f06;font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px}
@@ -164,6 +165,7 @@ dialog .lbl small{color:var(--tenue);font-weight:400}
     <div class="caja"><div class="ico">💲</div><h3>Cambia precios al instante</h3><p>Escribes el precio nuevo en tu celular y se actualiza en el QR y en las teles. Se acabaron los menús viejos.</p></div>
     <div class="caja"><div class="ico">🚫</div><h3>Apaga lo que se acabó</h3><p>Un botón y el platillo desaparece del QR y en la tele sale “AGOTADO”. Nada de clientes molestos.</p></div>
     <div class="caja"><div class="ico">🎨</div><h3>Usa tu propio diseño</h3><p>¿Ya tienes tu menú hecho en Canva? Lo ponemos en tus teles y los precios se siguen cambiando solos.</p></div>
+    <div class="caja"><div class="ico">💬</div><h3>Pedidos por WhatsApp</h3><p>Tus clientes arman su pedido en el menú y te llega directo a tu WhatsApp, con el total. Pagan al recoger.</p></div>
     <div class="caja"><div class="ico">🤝</div><h3>Te lo instalamos</h3><p>Nosotros subimos tu menú, tus fotos y conectamos tus teles. Te atendemos en español.</p></div>
   </div>
 </div></section>
@@ -211,6 +213,7 @@ dialog .lbl small{color:var(--tenue);font-weight:400}
   <div class="planes">
     <div class="plan"><h3>Menú QR</h3><div class="precio">Pregunta tu precio</div><ul><li>Menú con fotos para el celular</li><li>QR para imprimir en tus mesas</li><li>Cambias precios cuando quieras</li><li>Apagas lo que se acabe</li></ul><a class="btn sec" href="#registro">Me interesa</a></div>
     <div class="plan top"><h3>QR + Teles</h3><div class="precio">Pregunta tu precio</div><ul><li>Todo lo del plan Menú QR</li><li>Menú en tus pantallas (hasta 4 teles)</li><li>Precios y “AGOTADO” en la tele al instante</li><li>Usamos tu diseño de Canva</li></ul><a class="btn" href="#registro">Me interesa</a></div>
+    <div class="plan wa"><h3>Pedidos por WhatsApp</h3><div class="precio">Pregunta tu precio</div><ul><li>Todo lo del plan QR + Teles</li><li>Tus clientes escogen en el menú y te piden por WhatsApp</li><li>Te llega el pedido con nombre, platillos y total</li><li>Pagan al recoger: sin comisiones en línea</li></ul><a class="btn" style="background:#25d366;color:#04230f" href="#registro">Me interesa</a></div>
     <div class="plan"><h3>Completo</h3><div class="precio">Pregunta tu precio</div><ul><li>Todo lo del plan QR + Teles</li><li>Teles ilimitadas</li><li>Te capturamos el menú completo</li><li>Ayuda para conectar tus teles</li></ul><a class="btn sec" href="#registro">Me interesa</a></div>
   </div>
 </div></section>
@@ -237,6 +240,7 @@ dialog .lbl small{color:var(--tenue);font-weight:400}
     <div><label>Ciudad</label><input name="ciudad" autocomplete="address-level2"></div>
     <div><label>Tipo de negocio</label><select name="tipo"><option></option><option>Taquería</option><option>Restaurante</option><option>Nevería / paletería</option><option>Food truck</option><option>Cafetería</option><option>Panadería</option><option>Otro</option></select></div>
     <div class="ancho"><label>¿Cuántas teles tienes para el menú?</label><select name="teles"><option></option><option>Ninguna (sólo QR)</option><option>1</option><option>2</option><option>3</option><option>4 o más</option></select></div>
+    <div class="ancho"><label><input type="checkbox" name="whatsapp_pedidos" value="Sí" style="width:auto;margin-right:8px">Me interesa recibir pedidos por WhatsApp</label></div>
     <div class="ancho"><label>¿Algo más que quieras decirnos?</label><textarea name="mensaje" rows="3"></textarea></div>
     <div class="ancho"><div class="error" id="error"></div><button class="btn" style="width:100%;justify-content:center" id="enviar">Quiero que me llamen</button></div>
   </form>
@@ -299,6 +303,7 @@ pinI.onkeydown = e => { if(e.key === 'Enter') ir('app'); };
 document.getElementById('form').onsubmit = async e => {
   e.preventDefault();
   const f = e.target, d = Object.fromEntries(new FormData(f)), err = document.getElementById('error'), b = document.getElementById('enviar');
+  if(d.whatsapp_pedidos){ d.mensaje = '[Le interesan pedidos por WhatsApp] ' + (d.mensaje || ''); } delete d.whatsapp_pedidos;
   if(!d.nombre.trim()){ err.textContent = 'Pon tu nombre.'; f.nombre.focus(); return; }
   if(!d.telefono.trim() && !d.correo.trim()){ err.textContent = 'Pon un teléfono o un correo para contactarte.'; f.telefono.focus(); return; }
   err.textContent = ''; b.disabled = true; b.textContent = 'Enviando…';
