@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR del menú</title>
+<script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
+<script src="/nube.js?v=1"></script>
+
+<link rel="stylesheet" href="/estilo.css?v=2">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+main{max-width:460px;margin:0 auto;padding:16px;text-align:center}
+.hoja{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:22px}
+#qr{background:#fff;padding:14px;display:inline-block;border-radius:10px;margin:12px 0}
+.acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+@media print{.noimp{display:none}body{background:#fff}.hoja{border:0;color:#000;background:#fff}.titulo{color:#000}}
+</style></head>
+<body><main>
+<div class="noimp" style="text-align:left;margin-bottom:12px"><a class="btn sec" href="./" style="text-decoration:none">← Inicio</a></div>
+<div class="hoja"><h1 class="titulo" id="nombre" style="margin:0">…</h1><div style="margin-top:6px">Escanea para ver el menú</div>
+<div id="qr"></div><div id="url" style="font-size:12px;color:var(--tenue);word-break:break-all"></div></div>
+<div class="acc noimp"><button class="btn" onclick="print()">Imprimir QR</button><button class="btn sec" id="compartir">Compartir link</button></div>
+</main>
+<script src="/pin.js?v=2"></script>
+<script>
+const slug = new URLSearchParams(location.search).get('n') || 'asadero-gd';
+(async () => {
+  const m = await api('/api/menu/' + slug); document.getElementById('nombre').textContent = m.d.nombre || slug;
+  const r = await api('/api/ip');
+  const base = ['localhost','127.0.0.1'].includes(location.hostname) ? `http://${r.d.ip}:${r.d.puerto}` : location.origin;
+  const url = `${base}/${slug}`;
+  document.getElementById('url').textContent = url;
+  if(window.QRCode) new QRCode(document.getElementById('qr'), { text: url, width: 240, height: 240 }); else document.getElementById('qr').textContent = 'Sin internet para hacer el QR';
+  document.getElementById('compartir').onclick = async () => {
+    if(navigator.share) try{ await navigator.share({ title: 'Menú', url }); return; }catch(e){}
+    try{ await navigator.clipboard.writeText(url); aviso('Link copiado'); }catch(e){ mostrarLink('Copia el link:', url); }
+  };
+})();
+</script>
+</body></html>

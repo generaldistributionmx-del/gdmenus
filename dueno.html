@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi menú</title>
+<script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
+<script src="/nube.js?v=1"></script>
+
+<link rel="stylesheet" href="/estilo.css?v=2">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+.tope{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #2a2019;position:sticky;top:0;background:var(--fondo);z-index:5;flex-wrap:wrap}
+.tope h1{margin:0;font-size:22px}
+.tope .acc{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
+.pest{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+.pest button{background:none;border:1px solid var(--borde);color:var(--texto);padding:7px 14px;border-radius:20px;cursor:pointer}
+.pest button.on{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
+.item{display:flex;gap:12px;align-items:center;background:var(--tarjeta);border:1px solid #2a2019;border-radius:12px;padding:8px;margin-bottom:8px;cursor:pointer}
+.item.apagado{opacity:.45}
+.item img,.item .sin{width:64px;height:52px;object-fit:cover;border-radius:6px;flex:none;background:#0f0b08}
+.item .n{flex:1;min-width:0}
+.item .n small{color:var(--tenue);display:block}
+.item .precio{font-size:18px}
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#444;border-radius:20px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(20px)}
+dialog{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:14px;width:min(520px,94vw);padding:18px}
+dialog::backdrop{background:#000b}
+label{display:block;margin:10px 0 4px;color:var(--tenue);font-size:13px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fotoedit{display:flex;gap:12px;align-items:center}
+.fotoedit img{width:120px;height:90px;object-fit:cover;border-radius:8px;background:#000}
+.pie{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}
+.guardar{position:fixed;left:0;right:0;bottom:0;background:#1a120d;border-top:1px solid var(--borde);padding:10px 16px;display:none;justify-content:center;gap:10px;align-items:center;z-index:6}
+.panel{background:var(--tarjeta);border:1px solid #2a2019;border-radius:12px;padding:16px;margin-bottom:14px}
+.telefono{width:min(375px,100%);height:min(720px,75vh);margin:0 auto;border:10px solid #2a2019;border-radius:34px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--borde)}
+.telefono iframe{width:100%;height:100%;border:0}
+.teles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tele{aspect-ratio:16/9;background:#000;border:8px solid #1b1b1b;border-radius:6px;overflow:hidden}
+.tele iframe{width:100%;height:100%;border:0;pointer-events:none}
+.pie-tele{display:flex;justify-content:space-between;color:var(--tenue);font-size:13px;margin-top:6px}
+.pie-tele a{color:var(--crema)}
+main{max-width:1100px}
+.precio-in{display:flex;align-items:center;gap:4px;font-family:Oswald,sans-serif;color:var(--precio);font-size:18px}
+.precio-in input{width:96px;text-align:right;font-family:Oswald,sans-serif;font-size:18px;color:var(--precio);padding:7px 8px}
+.miniimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.mini img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--borde);display:block}
+.mini.nueva{display:grid;place-items:center;aspect-ratio:16/9;border:2px dashed var(--borde);border-radius:6px;color:var(--crema);cursor:pointer;margin:0}
+#qr{background:#fff;padding:12px;display:inline-block;border-radius:8px}
+@media print{body *{visibility:hidden}#hoja-qr,#hoja-qr *{visibility:visible}#hoja-qr{position:absolute;left:0;top:0;width:100%;text-align:center;color:#000}}
+</style></head>
+<body>
+<div id="app"></div>
+<div class="guardar" id="barraGuardar"><span>Tienes cambios sin guardar</span><button class="btn" id="btnGuardar">Guardar cambios</button><button class="btn sec" id="btnDeshacer">Deshacer</button></div>
+<dialog id="dlg"></dialog>
+<script src="/pin.js?v=2"></script>
+<script>
+const slug = new URLSearchParams(location.search).get('n') || 'asadero-gd';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let token = sessionStorage.getItem('tok-' + slug) || '';
+let neg = null, original = '', vista = 'qr', filtro = 'Todo';
+const app = document.getElementById('app');
+
+async function inicio(){
+  if(token){ const r = await api('/api/dueno/menu', null, token); if(r.ok){ neg = r.d; original = JSON.stringify(neg); return pintar(); } }
+  entrarConPin(app, 6, 'Mi menú', async pin => {
+    const r = await api('/api/dueno/entrar', { slug, pin });
+    if(!r.ok) return r.d.error || 'No se pudo entrar';
+    token = r.d.token; try{ sessionStorage.setItem('tok-' + slug, token); }catch(e){}
+    inicio(); return null;
+  });
+}
+function cambios(){ const c = JSON.stringify(neg) !== original; document.getElementById('barraGuardar').style.display = c ? 'flex' : 'none'; return c; }
+function categorias(){ return [...new Set(neg.platillos.map(p => p.categoria))]; }
+
+function pintar(){
+  app.innerHTML = `<div class="tope"><h1 class="titulo">${esc(neg.nombre)}</h1>
+    <div class="acc"><a class="btn sec" href="./" style="text-decoration:none">← Inicio</a><button class="btn sec" id="salir">Salir</button></div></div>
+    <main><div class="pest">${[['qr','1. Mi QR'],['vermenu','2. Menú del cliente'],['teles','3. Las teles'],['apagar','4. Apagar productos'],['precios','5. Cambiar precios'],['negocio','Mi negocio']].map(([k,t])=>`<button data-v="${k}" class="${vista===k?'on':''}">${t}</button>`).join('')}</div><div id="vista"></div></main>`;
+  app.querySelector('.pest').onclick = e => { const b = e.target.closest('button'); if(!b) return; vista = b.dataset.v; pintar(); };
+  document.getElementById('salir').onclick = async () => { if(cambios() && !await preguntar('Tienes cambios sin guardar. ¿Salir de todos modos?', 'Sí, salir')) return; sessionStorage.removeItem('tok-'+slug); token=''; neg=null; document.getElementById('barraGuardar').style.display='none'; inicio(); };
+  ({apagar: vApagar, precios: vPrecios, vermenu: vVerMenu, teles: vTeles, negocio: vNegocio, qr: vQr})[vista]();
+  cambios();
+}
+
+// vuelve a pintar la lista que esté abierta (apagar o precios)
+function vPlatillos(){ (vista === 'apagar' ? vApagar : vPrecios)(); }
+function filtroHtml(){
+  const cats = ['Todo', ...categorias()];
+  return `<select id="filtro" style="margin-bottom:12px">${cats.map(c=>`<option ${c===filtro?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+}
+function lista(){ return neg.platillos.map((p,i)=>[p,i]).filter(([p]) => filtro==='Todo' || p.categoria===filtro); }
+
+function vApagar(){
+  const v = document.getElementById('vista');
+  const apagados = neg.platillos.filter(p => !p.activo).length;
+  v.innerHTML = `<div class="panel" style="padding:12px 16px"><b>Apagar productos</b><div style="color:var(--tenue);font-size:13px;margin-top:4px">
+    ¿Se acabó algo? Apágalo y desaparece del menú del QR; en las teles sale <b style="color:#ff8a7a">AGOTADO</b>. Se guarda solo.</div>
+    ${apagados ? `<div style="margin-top:8px;color:#ff8a7a">${apagados} apagado(s) ahorita</div>` : ''}</div>
+    ${filtroHtml()}
+    ${lista().map(([p,i]) => `<label class="item ${p.activo?'':'apagado'}" style="cursor:pointer">
+      ${p.foto?`<img src="${esc(p.foto)}" alt="">`:'<div class="sin"></div>'}
+      <div class="n"><b>${esc(p.nombre)}</b><small>${p.activo?'Prendido':'<span style="color:#ff8a7a">APAGADO</span>'}</small></div>
+      <span class="sw"><input type="checkbox" data-sw="${i}" ${p.activo?'checked':''}><span></span></span></label>`).join('')}`;
+  document.getElementById('filtro').onchange = e => { filtro = e.target.value; vApagar(); };
+  v.querySelectorAll('[data-sw]').forEach(x => x.onchange = async () => {
+    const p = neg.platillos[x.dataset.sw]; p.activo = x.checked; vApagar();
+    await guardar(`${p.nombre}: ${p.activo ? 'prendido' : 'apagado'}`);
+  });
+}
+
+function vPrecios(){
+  const v = document.getElementById('vista');
+  v.innerHTML = `<div class="panel" style="padding:12px 16px"><b>Cambiar precios</b><div style="color:var(--tenue);font-size:13px;margin-top:4px">
+    Escribe el precio nuevo y se guarda solo. Cambia en el menú del QR y en las teles. Toca el nombre para cambiar foto, nombre o descripción.</div></div>
+    <div style="display:flex;gap:8px;align-items:flex-start">${filtroHtml()}<button class="btn" id="nuevo" style="white-space:nowrap">+ Platillo</button></div>
+    ${lista().map(([p,i]) => `<div class="item ${p.activo?'':'apagado'}" style="cursor:default">
+      ${p.foto?`<img src="${esc(p.foto)}" alt="" data-ed="${i}" style="cursor:pointer">`:`<div class="sin" data-ed="${i}" style="cursor:pointer"></div>`}
+      <div class="n" data-ed="${i}" style="cursor:pointer"><b>${esc(p.nombre)}</b><small>${esc(p.categoria)} · tocar para editar</small></div>
+      <div class="precio-in"><span>$</span><input type="number" step="0.01" min="0" inputmode="decimal" data-pre="${i}" value="${Number(p.precio).toFixed(2)}"></div></div>`).join('')}`;
+  document.getElementById('filtro').onchange = e => { filtro = e.target.value; vPrecios(); };
+  document.getElementById('nuevo').onclick = () => editar(-1);
+  v.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => editar(+x.dataset.ed));
+  v.querySelectorAll('[data-pre]').forEach(x => {
+    x.onkeydown = e => { if(e.key === 'Enter') x.blur(); };
+    x.onchange = async () => {
+      const p = neg.platillos[x.dataset.pre], nuevo = Math.max(0, Math.round(parseFloat(x.value || 0)*100)/100);
+      if(nuevo === p.precio){ x.value = p.precio.toFixed(2); return; }
+      if(nuevo === 0 && !await preguntar(`¿Poner ${p.nombre} en $0.00?`)){ x.value = p.precio.toFixed(2); return; }
+      p.precio = nuevo; x.value = nuevo.toFixed(2);
+      await guardar(`${p.nombre}: $${nuevo.toFixed(2)}`);
+    };
+  });
+}
+
+function editar(i){
+  const nuevo = i < 0;
+  const p = nuevo ? { id: 'p' + Date.now().toString(36), nombre: '', precio: 0, categoria: filtro !== 'Todo' ? filtro : (categorias()[0] || 'Comida'), descripcion: '', foto: '', activo: true } : { ...neg.platillos[i] };
+  const d = document.getElementById('dlg');
+  d.innerHTML = `<h2 class="titulo" style="margin:0 0 6px;font-size:22px">${nuevo?'Nuevo platillo':'Cambiar platillo'}</h2>
+    <div class="fotoedit"><img id="fImg" src="${esc(p.foto)}" style="${p.foto?'':'visibility:hidden'}" alt="">
+      <div><label class="btn sec" style="display:inline-block;margin:0">Cambiar foto<input type="file" id="fArch" accept="image/*" style="display:none"></label>
+      ${p.foto?'<button class="btn sec" id="fQuitar" style="margin-left:6px">Quitar</button>':''}<div id="fEstado" style="font-size:12px;color:var(--tenue);margin-top:6px"></div></div></div>
+    <label>Nombre</label><input id="fNom" value="${esc(p.nombre)}" maxlength="60">
+    <div class="dos"><div><label>Precio ($)</label><input id="fPre" type="number" step="0.01" min="0" inputmode="decimal" value="${p.precio}"></div>
+    <div><label>Categoría</label><input id="fCat" list="lcats" value="${esc(p.categoria)}" maxlength="40"><datalist id="lcats">${categorias().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div></div>
+    <label>Descripción</label><textarea id="fDes" rows="2" maxlength="200">${esc(p.descripcion)}</textarea>
+    <div class="pie">${nuevo?'<span></span>':'<button class="btn sec" id="fBorrar" style="color:#ff8a7a">Borrar platillo</button>'}
+      <div style="display:flex;gap:8px"><button class="btn sec" id="fCancel">Cancelar</button><button class="btn" id="fOk">Listo</button></div></div>`;
+  d.showModal();
+  const $ = id => document.getElementById(id);
+  $('fCancel').onclick = () => d.close();
+  if($('fQuitar')) $('fQuitar').onclick = () => { p.foto = ''; $('fImg').style.visibility='hidden'; };
+  $('fArch').onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    $('fEstado').textContent = 'Subiendo…'; $('fOk').disabled = true;
+    try{
+      const dataUrl = await achicar(f, 1200);
+      const r = await api('/api/dueno/foto', { dataUrl }, token);
+      if(!r.ok) throw new Error(r.d.error || 'No se pudo subir');
+      p.foto = r.d.foto; $('fImg').src = p.foto; $('fImg').style.visibility='visible'; $('fEstado').textContent = 'Foto lista';
+    }catch(err){ $('fEstado').textContent = err.message; }
+    $('fOk').disabled = false;
+  };
+  if($('fBorrar')) $('fBorrar').onclick = async () => { if(!await preguntar(`¿Borrar "${p.nombre}" del menú?
+Si sólo no lo tienes hoy, mejor apágalo.`, 'Sí, borrar')) return; neg.platillos.splice(i,1); d.close(); vPlatillos(); guardar(`${p.nombre} borrado`); };
+  $('fOk').onclick = () => {
+    p.nombre = $('fNom').value.trim(); p.precio = Math.max(0, Math.round(parseFloat($('fPre').value || 0)*100)/100);
+    p.categoria = $('fCat').value.trim() || 'Otros'; p.descripcion = $('fDes').value.trim();
+    if(!p.nombre){ $('fNom').focus(); return aviso('Ponle nombre al platillo'); }
+    if(nuevo) neg.platillos.push(p); else neg.platillos[i] = p;
+    d.close(); vPlatillos(); guardar(p.nombre);
+  };
+}
+function achicar(f, max){ return new Promise((ok, mal) => { const img = new Image(); img.onload = () => {
+  const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  ok(c.toDataURL('image/jpeg', .85)); URL.revokeObjectURL(img.src); }; img.onerror = () => mal(new Error('No es una imagen')); img.src = URL.createObjectURL(f); }); }
+
+function vNegocio(){
+  const v = document.getElementById('vista');
+  v.innerHTML = `<div class="panel"><label>Nombre del negocio</label><input id="nNom" value="${esc(neg.nombre)}" maxlength="60">
+    <label>Frase debajo del nombre</label><input id="nLema" value="${esc(neg.lema)}" maxlength="80"></div>
+    <div class="panel"><b>Cambiar mi PIN</b><div class="dos" style="margin-top:6px"><div><label>PIN actual</label><input id="pA" type="password" inputmode="numeric" maxlength="6"></div>
+    <div><label>PIN nuevo (6 números)</label><input id="pN" type="password" inputmode="numeric" maxlength="6"></div></div>
+    <button class="btn" id="pOk" style="margin-top:10px">Cambiar PIN</button></div>`;
+  document.getElementById('nNom').oninput = e => { neg.nombre = e.target.value; cambios(); };
+  document.getElementById('nLema').oninput = e => { neg.lema = e.target.value; cambios(); };
+  document.getElementById('pOk').onclick = async () => {
+    const r = await api('/api/dueno/cambiar-pin', { actual: document.getElementById('pA').value, nuevo: document.getElementById('pN').value }, token);
+    aviso(r.ok ? 'PIN cambiado' : (r.d.error || 'No se pudo')); if(r.ok){ document.getElementById('pA').value=''; document.getElementById('pN').value=''; }
+  };
+}
+
+function avisoSinGuardar(){ return cambios() ? '<div class="panel" style="border-color:var(--precio);color:var(--precio)">Tienes cambios sin guardar. Dale a <b>Guardar cambios</b> para verlos aquí.</div>' : ''; }
+
+function vVerMenu(){
+  document.getElementById('vista').innerHTML = `${avisoSinGuardar()}
+    <div style="color:var(--tenue);font-size:13px;margin-bottom:10px;text-align:center">Así lo ve tu cliente cuando escanea el QR de la mesa.</div>
+    <div class="telefono"><iframe src="menu.html?n=${slug}" title="Menú del cliente"></iframe></div>`;
+}
+
+function vTeles(){
+  const n = +(localStorage.getItem('teles-' + slug) || 4);
+  const v = document.getElementById('vista');
+  const modo = neg.tv_modo || 'auto', imgs = neg.tv_imagenes || [];
+  v.innerHTML = `${avisoSinGuardar()}
+    <div class="panel"><b>¿Qué muestran tus teles?</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+        <button class="btn ${modo==='imagenes'?'':'sec'}" data-modo="imagenes">Mis imágenes (Canva)</button>
+        <button class="btn ${modo==='auto'?'':'sec'}" data-modo="auto">Diseño automático con mis platillos</button></div>
+      <div style="color:var(--tenue);font-size:13px">${modo==='imagenes' ? 'Las teles rotan tus imágenes ya diseñadas (1920×1080). Si cambias un precio, tienes que cambiar también la imagen.' : 'Las teles se arman solas con tus platillos y precios. Si cambias un precio, se cambia solo.'}</div>
+      ${modo==='imagenes' ? `<div class="miniimgs">${imgs.map((s,k)=>`<div class="mini"><img src="${esc(s)}" alt=""><div class="pie-tele">Imagen ${k+1}
+        <span><label style="display:inline;margin:0;color:var(--crema);cursor:pointer">Cambiar<input type="file" accept="image/*" data-cambia="${k}" style="display:none"></label> · <a href="#" data-quita="${k}">Quitar</a></span></div></div>`).join('')}
+        <label class="mini nueva">+ Agregar imagen<input type="file" accept="image/*" data-cambia="${imgs.length}" style="display:none"></label></div>` : ''}
+    </div>
+    <div class="panel" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px;color:var(--tenue);font-size:13px">Así se ven tus teles ahorita. Cambian todas a la vez cada 20 segundos y cada una muestra una página distinta.</div>
+      <label style="margin:0;display:flex;gap:8px;align-items:center;color:var(--texto)">Teles: <select id="nTeles" style="width:auto">${[1,2,3,4,5,6].map(k=>`<option ${k===n?'selected':''}>${k}</option>`).join('')}</select></label></div>
+    <div class="teles">${Array.from({length:n},(_,i)=>`<div><div class="tele"><iframe src="tv.html?n=${slug}&tv=${i+1}" title="Tele ${i+1}" scrolling="no"></iframe></div>
+      <div class="pie-tele">Tele ${i+1} <a href="tv.html?n=${slug}&tv=${i+1}" target="_blank">Abrir en grande ↗</a></div></div>`).join('')}</div>`;
+  document.getElementById('nTeles').onchange = e => { try{ localStorage.setItem('teles-' + slug, e.target.value); }catch(_){} vTeles(); };
+  v.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { neg.tv_modo = b.dataset.modo; vTeles(); });
+  v.querySelectorAll('[data-quita]').forEach(a => a.onclick = async e => { e.preventDefault(); if(!await preguntar('¿Quitar esta imagen de las teles?', 'Sí, quitar')) return; neg.tv_imagenes.splice(+a.dataset.quita, 1); vTeles(); });
+  v.querySelectorAll('[data-cambia]').forEach(x => x.onchange = async () => {
+    const f = x.files[0]; if(!f) return; aviso('Subiendo imagen…');
+    try{
+      const r = await api('/api/dueno/foto', { dataUrl: await achicar(f, 1920) }, token);
+      if(!r.ok) throw new Error(r.d.error || 'No se pudo subir');
+      neg.tv_imagenes = neg.tv_imagenes || []; neg.tv_imagenes[+x.dataset.cambia] = r.d.foto; vTeles(); aviso('Lista. Dale a Guardar cambios.');
+    }catch(err){ aviso(err.message); }
+  });
+}
+
+async function vQr(){
+  const v = document.getElementById('vista');
+  const r = await api('/api/ip'); const base = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? `http://${r.d.ip}:${r.d.puerto}` : location.origin;
+  const urlMenu = `${base}/${slug}`;
+  v.innerHTML = `<div class="panel" id="hoja-qr" style="text-align:center"><h2 class="titulo" style="margin:0 0 4px">${esc(neg.nombre)}</h2><div style="margin-bottom:12px">Escanea para ver el menú</div>
+    <div id="qr"></div><div style="font-size:12px;color:var(--tenue);margin-top:8px;word-break:break-all">${esc(urlMenu)}</div></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px"><button class="btn" onclick="print()">Imprimir QR</button><button class="btn sec" id="compartir">Compartir link del menú</button></div>
+    <div class="panel"><b>Direcciones para poner en cada tele</b><div style="color:var(--tenue);font-size:13px;margin:6px 0 10px">Abre una dirección en cada tele. Todas cambian a la vez cada 20 segundos y muestran páginas distintas.</div>
+    ${[1,2,3,4].map(n=>`<div style="margin:4px 0"><a href="tv.html?n=${slug}&tv=${n}" target="_blank" style="color:var(--crema)">${esc(base)}/${slug}${n}</a></div>`).join('')}</div>`;
+  document.getElementById('compartir').onclick = async () => {
+    if(navigator.share) try{ await navigator.share({ title: neg.nombre + ' · Menú', url: urlMenu }); return; }catch(e){}
+    try{ await navigator.clipboard.writeText(urlMenu); aviso('Link copiado'); }catch(e){ mostrarLink('Copia el link:', urlMenu); }
+  };
+  if(window.QRCode) new QRCode(document.getElementById('qr'), { text: urlMenu, width: 220, height: 220 });
+  else document.getElementById('qr').textContent = 'No se pudo cargar el generador de QR (sin internet).';
+}
+
+async function guardar(que){
+  const b = document.getElementById('btnGuardar'); b.disabled = true;
+  const r = await api('/api/dueno/guardar', { nombre: neg.nombre, lema: neg.lema, platillos: neg.platillos, tv_modo: neg.tv_modo || 'auto', tv_imagenes: neg.tv_imagenes || [] }, token);
+  b.disabled = false;
+  if(r.status === 401){ aviso('Se cerró tu sesión. Entra de nuevo.'); return false; }
+  if(!r.ok){ aviso(r.d.error || 'No se pudo guardar'); cambios(); return false; }
+  neg.version = r.d.version; original = JSON.stringify(neg); cambios();
+  aviso(que ? `✓ Guardado — ${que}` : '¡Guardado! Ya se ve en el menú y en las teles.');
+  return true;
+}
+document.getElementById('btnGuardar').onclick = () => guardar();
+document.getElementById('btnDeshacer').onclick = () => { neg = JSON.parse(original); pintar(); };
+addEventListener('beforeunload', e => { if(neg && cambios()){ e.preventDefault(); e.returnValue = ''; } });
+inicio();
+</script>
+</body></html>

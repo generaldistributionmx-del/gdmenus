@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menú TV</title>
+<script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
+<script src="/nube.js?v=1"></script>
+
+<link rel="stylesheet" href="/estilo.css?v=2">
+<style>
+html,body{height:100%;overflow:hidden;background:#000}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
+  background:radial-gradient(ellipse at center,#1d1410 0%,#0b0806 70%);border:10px solid #3b120d;outline:2px solid var(--borde);outline-offset:-22px;transition:opacity .8s}
+.encabezado{text-align:center;padding-top:34px}
+.encabezado h1{margin:0;font-size:96px;line-height:1}
+.encabezado .cinta{font-size:26px;margin-top:12px;padding:6px 34px}
+.cat{position:absolute;top:60px;right:70px;font-family:Oswald,sans-serif;color:var(--tenue);font-size:26px;letter-spacing:3px;text-transform:uppercase}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:34px;padding:34px 70px 60px;height:820px}
+.p{border:2px solid var(--borde);border-radius:6px;position:relative;display:flex;flex-direction:column;background:#0d0907;overflow:hidden}
+.p .nom{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:2;font-size:30px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.p img{width:100%;height:100%;object-fit:cover}
+.p .sin{flex:1;display:grid;place-items:center;font-family:Rye,serif;font-size:90px;color:var(--borde)}
+.p .precio{position:absolute;right:16px;bottom:8px;font-size:58px;text-shadow:0 0 8px #000,0 0 3px #000,2px 2px 0 #000}
+.pausado{display:grid;place-items:center;height:100%;font-family:Rye,serif;color:var(--crema);font-size:60px}
+.etq{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;
+  background:#050505;color:#f07a1f;font-family:Oswald,'Arial Narrow',sans-serif;font-weight:700;letter-spacing:-.5px;line-height:1;
+  text-shadow:2px 2px 0 #000;border-radius:3px}
+.etq.agotado{background:#8e1b14;color:#fff;letter-spacing:1px}
+#dbg{position:fixed;right:8px;bottom:6px;color:#fff;background:#000a;font:14px monospace;padding:2px 6px;display:none;z-index:9}
+</style></head>
+<body>
+<div id="lienzo"></div><div id="dbg"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const slug = q.get('n') || 'asadero-gd', tv = Math.max(1, parseInt(q.get('tv')) || 1), SEG = 20;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let datos = null, paginas = [], ultima = -1, ver = -1;
+function escalar(){ const s = Math.min(innerWidth/1920, innerHeight/1080), l = document.getElementById('lienzo');
+  l.style.transform = `translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`; }
+addEventListener('resize', escalar); escalar();
+function modoImagenes(){ return datos.tv_modo === 'imagenes' && datos.tv_imagenes && datos.tv_imagenes.length; }
+function armarPaginas(){
+  if(modoImagenes()){ paginas = datos.tv_imagenes.map(src => ({ src })); datos.tv_imagenes.forEach(s => { new Image().src = s; }); return; }
+  // 6 platillos por pantalla, en orden de categoría (los que no tienen foto van al final)
+  const orden = [...new Set(datos.platillos.map(p => p.categoria))];
+  const lista = [...datos.platillos].sort((a, b) => (!a.foto - !b.foto) || (orden.indexOf(a.categoria) - orden.indexOf(b.categoria)));
+  paginas = [];
+  for(let i = 0; i < lista.length; i += 6) paginas.push(lista.slice(i, i+6));
+  if(!paginas.length) paginas = [[]];
+}
+function pintar(i){
+  const l = document.getElementById('lienzo');
+  if(!datos.activo){ l.innerHTML = `<div class="pausado">${esc(datos.nombre)}</div>`; return; }
+  if(modoImagenes()){
+    // la imagen de Canva + el precio de la app encima de cada precio pintado
+    // el menú público sólo trae los platillos prendidos: si no viene, está apagado → AGOTADO
+    const porId = Object.fromEntries(datos.platillos.map(p => [p.id, p]));
+    const etq = (datos.tv_etiquetas || {})[paginas[i].src] || [];
+    l.innerHTML = `<img src="${esc(paginas[i].src)}" alt="" style="width:100%;height:100%;object-fit:fill;display:block">` +
+      etq.map(e => { const p = porId[e.id];
+        const txt = p ? `$${p.precio.toFixed(2)}${e.sufijo || ''}` : 'AGOTADO';
+        return `<div class="etq${p ? '' : ' agotado'}" style="left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;font-size:${Math.round(e.h*0.9)}px">${esc(txt)}</div>`; }).join('');
+    l.style.border = '0'; l.style.outline = '0';
+    l.querySelectorAll('.etq').forEach(d => { let f = parseFloat(d.style.fontSize); while(d.scrollWidth > d.clientWidth + 1 && f > 10){ f -= 2; d.style.fontSize = f + 'px'; } });
+    return;
+  }
+  l.style.border = ''; l.style.outline = '';
+  const pg = paginas[i], cats = [...new Set(pg.map(p => p.categoria))].join(' · ');
+  l.innerHTML = `<div class="encabezado"><h1 class="titulo">${esc(datos.nombre)}</h1>${datos.lema?`<div class="cinta">★ ${esc(datos.lema)} ★</div>`:''}</div>
+    <div class="cat">${esc(cats)}</div>
+    <div class="rejilla">${pg.map(p => `<div class="p"><div class="cinta nom">★ ${esc(p.nombre)} ★</div>
+      ${p.foto?`<img src="${esc(p.foto)}" alt="">`:'<div class="sin">★</div>'}<div class="precio">$${p.precio.toFixed(2)}</div></div>`).join('')}</div>`;
+}
+function indiceActual(){ return (Math.floor(Date.now()/1000/SEG) + tv - 1) % paginas.length; }
+function tic(){
+  if(!datos) return;
+  const i = indiceActual();
+  if(i !== ultima){ ultima = i; const l = document.getElementById('lienzo'); l.style.opacity = 0; setTimeout(() => { pintar(i); l.style.opacity = 1; }, 800); }
+  if(q.get('debug')) { const d = document.getElementById('dbg'); d.style.display='block'; d.textContent = `TV ${tv} · pág ${i+1}/${paginas.length} · v${ver}`; }
+}
+async function cargar(){
+  try{
+    const r = await fetch('/api/menu/' + slug); if(!r.ok) return;
+    const d = await r.json();
+    if(d.version === ver && datos) return;
+    datos = d; ver = d.version; armarPaginas(); ultima = -1; tic();
+  }catch(e){}
+}
+cargar(); setInterval(tic, 1000); setInterval(cargar, 30000);
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Menú</title>
+<script>
+(function(){
+  var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase(), m;
+  if((m = /^([a-z0-9-]*[a-z-])\/(dueno|qr|teles)$/.exec(p))) return location.replace('/' + (m[2] === 'dueno' ? 'dueno' : m[2]) + '.html?n=' + m[1]);
+  if((m = /^([a-z0-9-]*[a-z-])([1-9])$/.exec(p))) return location.replace('/tv.html?n=' + m[1] + '&tv=' + m[2]);
+  if((m = /^([a-z0-9-]*[a-z-])$/.exec(p))) return location.replace('/menu.html?n=' + m[1]);
+  document.addEventListener('DOMContentLoaded', function(){ document.body.textContent = 'No encontramos esa página.'; });
+})();
+</script></head><body style="background:#0b0806;color:#ecd3a8;font-family:sans-serif;text-align:center;padding-top:30vh"></body></html>

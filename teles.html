@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Las 4 teles</title>
+<script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
+<script src="/nube.js?v=1"></script>
+
+<link rel="stylesheet" href="/estilo.css?v=2">
+<style>
+body{padding:16px}
+.tope{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:1400px;margin:0 auto 14px}
+.tope h1{margin:0;font-size:24px}
+.rej{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:1400px;margin:0 auto}
+@media (max-width:700px){.rej{grid-template-columns:1fr}}
+.tele{aspect-ratio:16/9;background:#000;border:8px solid #1b1b1b;border-radius:6px;overflow:hidden;position:relative}
+.tele iframe{width:100%;height:100%;border:0;pointer-events:none}
+.pie{display:flex;justify-content:space-between;color:var(--tenue);font-size:14px;margin-top:6px}
+.pie a{color:var(--crema)}
+</style></head>
+<body>
+<div class="tope"><h1 class="titulo">Las 4 teles</h1><a class="btn sec" href="./" style="text-decoration:none">← Inicio</a></div>
+<div style="color:var(--tenue);text-align:center;margin-bottom:14px">Así se ven las 4 teles del restaurante al mismo tiempo. Cambian juntas cada 20 segundos, cada una con una página distinta.</div>
+<div class="rej" id="rej"></div>
+<script>
+const slug = new URLSearchParams(location.search).get('n') || 'asadero-gd';
+document.getElementById('rej').innerHTML = [1,2,3,4].map(n => `<div><div class="tele"><iframe src="tv.html?n=${slug}&tv=${n}" title="Tele ${n}" scrolling="no"></iframe></div>
+  <div class="pie"><b>Tele ${n}</b><a href="tv.html?n=${slug}&tv=${n}" target="_blank">Ver en grande ↗</a></div></div>`).join('');
+</script>
+</body></html>

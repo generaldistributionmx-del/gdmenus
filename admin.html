@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de clientes</title>
+<script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
+<script src="/nube.js?v=1"></script>
+
+<link rel="stylesheet" href="/estilo.css?v=2">
+<style>
+main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+.fila{display:flex;align-items:center;gap:12px;background:var(--tarjeta);border:1px solid #2a2019;border-radius:12px;padding:12px;margin-bottom:10px;flex-wrap:wrap}
+.fila .n{flex:1;min-width:180px}
+.fila small{color:var(--tenue);display:block}
+.estado{font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+.estado.si{background:#173d22;color:#8fe0a5}.estado.no{background:#4a1612;color:#ffb3a8}
+.sw{position:relative;width:52px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--mal);border-radius:20px;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(24px)}
+.nuevo{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-top:12px}
+@media (max-width:640px){.nuevo{grid-template-columns:1fr !important}}
+.nombre{cursor:pointer;color:var(--crema)}.nombre:hover{text-decoration:underline}
+.ficha-form{background:var(--tarjeta);border:1px solid #2a2019;border-radius:12px;padding:6px 16px 16px;margin-top:10px}
+.ficha-form h3{font-family:Oswald,sans-serif;color:var(--crema);letter-spacing:1px;text-transform:uppercase;font-size:15px;margin:16px 0 6px;border-bottom:1px solid var(--borde);padding-bottom:4px}
+.ficha-form .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}
+.ficha-form .ancho{grid-column:span 2}
+.ficha-form label{display:block;font-size:12px;color:var(--tenue);margin-bottom:3px}
+@media (max-width:640px){.ficha-form .campos{grid-template-columns:1fr}.ficha-form .ancho{grid-column:auto}}
+.pago{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:12px}
+.pago.bien{background:#173d22;color:#8fe0a5}.pago.ojo{background:#4a3a12;color:#ffd27a}.pago.mal{background:#4a1612;color:#ffb3a8}
+dialog.ficha{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:14px;width:min(760px,96vw);max-height:92vh;padding:18px}
+dialog.ficha::backdrop{background:#000b}
+dialog.ficha h3{font-family:Oswald,sans-serif;color:var(--crema);letter-spacing:1px;text-transform:uppercase;font-size:15px;margin:18px 0 6px;border-bottom:1px solid var(--borde);padding-bottom:4px}
+dialog.ficha .campos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}
+dialog.ficha .ancho{grid-column:span 2}
+dialog.ficha label{display:block;font-size:12px;color:var(--tenue);margin-bottom:3px}
+@media (max-width:640px){dialog.ficha .campos{grid-template-columns:1fr}dialog.ficha .ancho{grid-column:auto}}
+.pinbox{background:#2a2019;border:1px dashed var(--crema);padding:12px;border-radius:10px;margin-top:12px;display:none}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="/pin.js?v=2"></script>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let token = sessionStorage.getItem('tok-admin') || '';
+const app = document.getElementById('app');
+async function inicio(){
+  if(token){ const r = await api('/api/admin/negocios', null, token); if(r.ok) return pintar(r.d); }
+  entrarConPin(app, 8, 'Panel de clientes', async pin => {
+    const r = await api('/api/admin/entrar', { pin });
+    if(!r.ok) return r.d.error || 'No se pudo entrar';
+    token = r.d.token; try{ sessionStorage.setItem('tok-admin', token); }catch(e){}
+    inicio(); return null;
+  });
+}
+function pintar(lista){
+  const activos = lista.filter(n => n.activo).length;
+  app.innerHTML = `<main><a class="btn sec" href="./" style="text-decoration:none;float:right">← Inicio</a><h1 class="titulo" style="margin:0">Panel de clientes</h1>
+    <div style="color:var(--tenue);margin:4px 0 18px">${lista.length} clientes · ${activos} activos · ${lista.length-activos} pausados</div>
+    ${lista.map(n => { const f = n.ficha || {}, pago = estadoPago(f); return `<div class="fila"><div class="n"><b class="nombre" data-ficha="${esc(n.slug)}" title="Ver su información">${esc(n.nombre)} ›</b><small>/${esc(n.slug)} · ${n.platillos} platillos · desde ${esc(n.creado)}</small>
+      <small>${f.contacto ? esc(f.contacto) + ' · ' : ''}${f.celular || f.tel_negocio ? esc(f.celular || f.tel_negocio) : '<span style="color:#ff8a7a">Falta llenar la ficha</span>'}${f.mensualidad ? ' · $' + esc(f.mensualidad) + '/mes' : ''}${f.forma_pago ? ' · ' + esc(f.forma_pago) : ''}</small>
+      ${pago ? `<span class="pago ${pago.c}">${pago.t}</span>` : ''}
+      <input data-nota="${esc(n.slug)}" value="${esc(n.nota)}" placeholder="Nota (ej. pagó noviembre)" style="margin-top:6px;padding:6px 8px;font-size:13px"></div>
+      <span class="estado ${n.activo?'si':'no'}">${n.activo?'ACTIVO':'PAUSADO'}</span>
+      <label class="sw" title="Prender / pausar menú"><input type="checkbox" data-sw="${esc(n.slug)}" ${n.activo?'checked':''}><span></span></label>
+      <a class="btn sec" style="text-decoration:none;font-size:13px" href="menu.html?n=${esc(n.slug)}" target="_blank">Ver</a>
+      <button class="btn" style="font-size:13px" data-ficha="${esc(n.slug)}">Información</button>
+      <button class="btn sec" style="font-size:13px" data-pin="${esc(n.slug)}">PIN nuevo</button></div>`; }).join('')}
+    <h2 style="font-family:Oswald;color:var(--crema);margin-top:28px">Agregar cliente</h2>
+    <div style="color:var(--tenue);font-size:13px">Llena los espacios del negocio nuevo. Sólo el nombre es obligatorio; lo demás lo puedes completar después.</div>
+    <div id="formNuevo"></div>
+    <div class="pinbox" id="pinbox"></div>
+    <h2 style="font-family:Oswald;color:var(--crema);margin-top:28px">Cambiar mi PIN</h2>
+    <div class="nuevo" style="grid-template-columns:1fr 1fr auto"><input id="aAct" type="password" inputmode="numeric" maxlength="8" placeholder="Mi PIN actual (8 números)">
+      <input id="aNue" type="password" inputmode="numeric" maxlength="8" placeholder="Mi PIN nuevo (8 números)"><button class="btn" id="aOk">Cambiar</button></div>
+    <div style="margin-top:28px"><button class="btn sec" id="salir">Salir</button></div></main>`;
+  app.querySelectorAll('[data-sw]').forEach(x => x.onchange = async () => {
+    const accion = x.checked ? 'reactivar' : 'pausar';
+    if(!await preguntar(`¿Seguro que quieres ${accion} el menú de "${x.dataset.sw}"?` + (x.checked ? '' : '\nSu QR dirá "no disponible" y sus teles se apagan.'), x.checked ? 'Sí, reactivar' : 'Sí, pausar')){ x.checked = !x.checked; return; }
+    const r = await api('/api/admin/negocio', { slug: x.dataset.sw, activo: x.checked }, token);
+    aviso(r.ok ? (x.checked ? 'Menú activo' : 'Menú pausado') : (r.d.error || 'Error')); recargar();
+  });
+  app.querySelectorAll('[data-nota]').forEach(x => x.onchange = async () => { const r = await api('/api/admin/negocio', { slug: x.dataset.nota, nota: x.value }, token); aviso(r.ok ? 'Nota guardada' : 'Error'); });
+  app.querySelectorAll('[data-pin]').forEach(x => x.onclick = async () => {
+    const pin = await pedir(`PIN nuevo para "${x.dataset.pin}" (6 números).\nEl anterior deja de servir. Déjalo vacío para que el sistema ponga uno.`, '', '6 números');
+    if(pin === null) return;
+    const r = await api('/api/admin/reset-pin', { slug: x.dataset.pin, pin }, token);
+    mostrarPin(r.ok ? `PIN nuevo de <b>${esc(x.dataset.pin)}</b>: <b style="font-size:22px;letter-spacing:3px">${r.d.pin}</b><br><small>Dáselo al dueño. También quedó anotado en PINES-DEMO.txt.</small>` : esc(r.d.error));
+  });
+  app.querySelectorAll('[data-ficha]').forEach(x => x.onclick = () => abrirFicha(lista.find(n => n.slug === x.dataset.ficha)));
+  formularioNuevo(document.getElementById('formNuevo'));
+  document.getElementById('aOk').onclick = async () => {
+    const r = await api('/api/admin/cambiar-pin', { actual: document.getElementById('aAct').value, nuevo: document.getElementById('aNue').value }, token);
+    if(!r.ok) return aviso(r.d.error || 'No se pudo');
+    document.getElementById('aAct').value = ''; document.getElementById('aNue').value = '';
+    aviso('Tu PIN quedó cambiado. Úsalo la próxima vez que entres.');
+  };
+  document.getElementById('salir').onclick = () => { sessionStorage.removeItem('tok-admin'); token=''; inicio(); };
+}
+function mostrarPin(h){ const b = document.getElementById('pinbox'); b.innerHTML = h; b.style.display = 'block'; }
+async function recargar(){ const r = await api('/api/admin/negocios', null, token); if(r.ok){ pintar(r.d); return r.d; } inicio(); }
+</script>
+<script src="/ficha.js?v=3"></script>
+<script>
+inicio();
+</script>
+</body></html>
