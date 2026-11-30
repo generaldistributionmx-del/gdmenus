@@ -3,9 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel de clientes</title>
 <script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
-<script src="/nube.js?v=1"></script>
+<script src="/nube.js?v=5d1a0050"></script>
 
-<link rel="stylesheet" href="/estilo.css?v=2">
+<link rel="stylesheet" href="/estilo.css?v=e9feae28">
 <style>
 main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
 .fila{display:flex;align-items:center;gap:12px;background:var(--tarjeta);border:1px solid #2a2019;border-radius:12px;padding:12px;margin-bottom:10px;flex-wrap:wrap}
@@ -41,7 +41,7 @@ dialog.ficha label{display:block;font-size:12px;color:var(--tenue);margin-bottom
 </style></head>
 <body>
 <div id="app"></div>
-<script src="/pin.js?v=3"></script>
+<script src="/pin.js?v=2bfef6d9"></script>
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let token = sessionStorage.getItem('tok-admin') || '';
@@ -104,7 +104,7 @@ function pintar(lista){
 function mostrarPin(h){ const b = document.getElementById('pinbox'); b.innerHTML = h; b.style.display = 'block'; }
 async function recargar(){ const r = await api('/api/admin/negocios', null, token); if(r.ok){ pintar(r.d); return r.d; } inicio(); }
 </script>
-<script src="/ficha.js?v=4"></script>
+<script src="/ficha.js?v=fb8d726d"></script>
 <script>
 inicio();
 </script>
