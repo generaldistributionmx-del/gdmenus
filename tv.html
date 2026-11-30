@@ -6,6 +6,7 @@
 <script src="/nube.js?v=5d1a0050"></script>
 
 <link rel="stylesheet" href="/estilo.css?v=e9feae28">
+<script src="/tema.js?v=131cc939"></script>
 <style>
 html,body{height:100%;overflow:hidden;background:#000}
 #lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
@@ -82,7 +83,7 @@ async function cargar(){
     const r = await fetch('/api/menu/' + slug); if(!r.ok) return;
     const d = await r.json();
     if(d.version === ver && datos) return;
-    datos = d; ver = d.version; armarPaginas(); ultima = -1; tic();
+    datos = d; ver = d.version; aplicarTema(d.tema); armarPaginas(); ultima = -1; tic();
   }catch(e){}
 }
 cargar(); setInterval(tic, 1000); setInterval(cargar, 30000);
