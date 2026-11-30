@@ -105,3 +105,23 @@ function formularioNuevo(caja){
     document.getElementById('pinbox').scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 }
+
+// Prospectos: gente que llenó "Quiero mi menú" en gdmenus.com (sólo existe en la versión de internet)
+async function cargarProspectos(){
+  const caja = document.getElementById('prospectos'); if(!caja) return;
+  const r = await api('/api/admin/prospectos', null, token);
+  if(r.status === 404){ caja.innerHTML = ''; return; }      // en la compu no hay formulario
+  if(!r.ok){ caja.innerHTML = `<div style="color:#ff8a7a">${esc(r.d.error || 'No se pudieron cargar')}</div>`; return; }
+  const nuevos = r.d.filter(p => !p.visto).length;
+  caja.innerHTML = `<h2 style="font-family:Oswald;color:var(--crema);margin-top:28px">Gente interesada ${nuevos ? `<span class="pago ojo" style="vertical-align:middle">${nuevos} nuevo(s)</span>` : ''}</h2>
+    <div style="color:var(--tenue);font-size:13px;margin-bottom:8px">Los que llenaron "Quiero mi menú" en gdmenus.com. Llámales y márcalos como atendidos.</div>
+    ${r.d.length ? r.d.map(p => `<div class="fila" style="${p.visto ? 'opacity:.55' : ''}"><div class="n"><b>${esc(p.nombre)}${p.negocio ? ' · ' + esc(p.negocio) : ''}</b>
+      <small>${esc(p.creado)}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${p.tipo ? ' · ' + esc(p.tipo) : ''}${p.teles ? ' · teles: ' + esc(p.teles) : ''}</small>
+      <small>${p.telefono ? `📞 <a href="tel:${esc(p.telefono)}" style="color:var(--crema)">${esc(p.telefono)}</a> ` : ''}${p.correo ? `✉️ <a href="mailto:${esc(p.correo)}" style="color:var(--crema)">${esc(p.correo)}</a>` : ''}</small>
+      ${p.mensaje ? `<small style="color:var(--texto)">“${esc(p.mensaje)}”</small>` : ''}</div>
+      <button class="btn ${p.visto ? 'sec' : ''}" style="font-size:13px" data-visto="${p.id}" data-v="${p.visto ? 0 : 1}">${p.visto ? 'Marcar como nuevo' : '✓ Ya lo atendí'}</button></div>`).join('')
+      : '<div style="color:var(--tenue)">Todavía nadie se ha registrado.</div>'}`;
+  caja.querySelectorAll('[data-visto]').forEach(b => b.onclick = async () => {
+    await api('/api/admin/prospecto-visto', { id: +b.dataset.visto, visto: b.dataset.v === '1' }, token); cargarProspectos();
+  });
+}

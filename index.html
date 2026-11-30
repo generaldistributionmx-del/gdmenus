@@ -1,18 +1,295 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Menús en línea</title>
+<title>GD Menús · Tu menú en el celular y en tus teles</title>
 <script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
 <script src="/nube.js?v=1"></script>
 
-<link rel="stylesheet" href="/estilo.css?v=2">
-<style>main{max-width:520px;margin:8vh auto;padding:0 16px;text-align:center}a.btn{display:block;margin:12px 0;text-decoration:none;padding:14px}</style>
-</head><body><main>
-<h1 class="titulo">Menús en línea</h1>
-<p style="color:var(--tenue)">Demo: Asadero GD</p>
-<a class="btn" href="qr.html?n=a">QR para las mesas</a>
-<a class="btn" href="menu.html?n=a&inicio=1">Menú del cliente</a>
-<a class="btn" href="teles.html?n=a">Las 4 teles</a>
-<a class="btn sec" href="dueno.html?n=a">App del dueño (PIN)</a>
-<a class="btn sec" href="admin.html">Panel de clientes (superadmin)</a>
-</main></body></html>
+<meta name="description" content="Menú con QR para tus mesas y menú en tus pantallas, conectados. Cambias un precio desde tu celular y se cambia en todos lados.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0806;--fondo2:#140e0a;--tarjeta:#1a120d;--borde:#3a2a1c;--rojo:#b3261e;--rojo2:#8e1b14;--crema:#f1dcb4;--naranja:#f07a1f;--texto:#f5efe6;--tenue:#b9ab98;--verde:#3f9d57}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+a{color:inherit}
+.cont{max-width:1160px;margin:0 auto;padding:0 20px}
+.titulo{font-family:Rye,serif;color:var(--crema);letter-spacing:.5px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--rojo);color:#fff;border:0;border-radius:10px;padding:13px 22px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
+.btn:hover{background:#cf3026;transform:translateY(-1px)}
+.btn.sec{background:transparent;border:1.5px solid var(--crema);color:var(--crema)}
+.btn.sec:hover{background:#ffffff10}
+.etiqueta{display:inline-block;font-family:Oswald,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--naranja);font-size:14px;margin-bottom:10px}
+h2{font-family:Oswald,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 14px;color:var(--crema)}
+.sub{color:var(--tenue);font-size:18px;max-width:680px}
+section{padding:80px 0}
+
+/* barra de arriba */
+header{position:sticky;top:0;z-index:20;background:rgba(11,8,6,.92);backdrop-filter:blur(8px);border-bottom:1px solid #ffffff10}
+header .cont{display:flex;align-items:center;justify-content:space-between;height:68px;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo .marca{width:38px;height:38px;border-radius:9px;background:var(--rojo);display:grid;place-items:center;font-family:Rye,serif;color:#fff;font-size:17px}
+.logo span{font-family:Rye,serif;font-size:22px;color:var(--crema)}
+nav.menu{display:flex;gap:24px;font-size:15px;color:var(--tenue)}
+nav.menu a{text-decoration:none}nav.menu a:hover{color:var(--crema)}
+.entrar{background:#ffffff12;border:1px solid #ffffff25;color:var(--crema);border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;font-size:15px;white-space:nowrap}
+.entrar:hover{background:#ffffff22}
+@media (max-width:860px){nav.menu{display:none}}
+
+/* portada */
+.portada{position:relative;overflow:hidden;padding:70px 0 90px;background:
+  radial-gradient(900px 500px at 85% 10%,#b3261e33,transparent 60%),radial-gradient(700px 400px at 0% 100%,#f07a1f22,transparent 60%),var(--fondo)}
+.portada .cont{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.portada h1{font-family:Oswald,sans-serif;font-size:clamp(36px,5.6vw,64px);line-height:1.05;margin:0 0 18px;color:#fff}
+.portada h1 em{font-style:normal;color:var(--naranja)}
+.portada p{font-size:19px;color:var(--tenue);margin:0 0 28px;max-width:560px}
+.acciones{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:18px;flex-wrap:wrap;margin-top:28px;color:var(--tenue);font-size:14px}
+.chips b{color:var(--crema)}
+.escena{position:relative;height:440px}
+.tele{position:absolute;right:0;top:0;width:92%;aspect-ratio:16/9;background:#000;border:10px solid #1c1c1c;border-radius:10px;box-shadow:0 30px 80px #000c;overflow:hidden}
+.tele iframe{width:100%;height:100%;border:0;pointer-events:none}
+.tele:after{content:"";position:absolute;left:50%;bottom:-34px;width:120px;height:24px;transform:translateX(-50%);background:#1c1c1c;border-radius:0 0 6px 6px}
+.cel{position:absolute;left:0;bottom:0;width:190px;height:380px;background:#000;border:9px solid #222;border-radius:30px;box-shadow:0 30px 60px #000d;overflow:hidden}
+.cel iframe{width:375px;height:760px;border:0;transform:scale(.459);transform-origin:0 0;pointer-events:none}
+.burbuja{position:absolute;right:6%;bottom:30px;background:var(--crema);color:#2a1a0f;border-radius:14px;padding:12px 16px;font-weight:700;box-shadow:0 14px 30px #0008;font-size:15px;max-width:240px}
+.burbuja small{display:block;font-weight:500;color:#6b5440}
+@media (max-width:900px){.portada .cont{grid-template-columns:1fr}.escena{height:360px}.cel{width:150px;height:300px}.cel iframe{transform:scale(.36)}}
+
+/* beneficios */
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+@media (max-width:900px){.rejilla{grid-template-columns:1fr 1fr}}@media (max-width:600px){.rejilla{grid-template-columns:1fr}}
+.caja{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:24px}
+.caja .ico{width:46px;height:46px;border-radius:12px;background:#b3261e22;color:var(--naranja);display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+.caja h3{margin:0 0 6px;font-size:19px;color:var(--crema)}
+.caja p{margin:0;color:var(--tenue);font-size:15px}
+
+/* pasos */
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;counter-reset:p}
+@media (max-width:800px){.pasos{grid-template-columns:1fr}}
+.paso{position:relative;padding:26px 24px 24px;border-radius:16px;background:linear-gradient(180deg,#1d140e,#140e0a);border:1px solid var(--borde)}
+.paso:before{counter-increment:p;content:counter(p);position:absolute;top:-18px;left:22px;width:40px;height:40px;border-radius:50%;background:var(--rojo);color:#fff;font:700 20px Oswald,sans-serif;display:grid;place-items:center}
+.paso h3{margin:10px 0 6px;color:var(--crema)}.paso p{margin:0;color:var(--tenue)}
+
+/* para quién */
+.negocios{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+@media (max-width:900px){.negocios{grid-template-columns:repeat(2,1fr)}}
+.neg{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#000}
+.neg img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.neg:hover img{transform:scale(1.06)}
+.neg span{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,#000d);font:700 18px Oswald,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#fff}
+
+/* demo */
+.demo{background:var(--fondo2);border-top:1px solid #ffffff0d;border-bottom:1px solid #ffffff0d}
+.demo-grid{display:grid;grid-template-columns:2fr 1fr;gap:28px;margin-top:36px;align-items:start}
+@media (max-width:900px){.demo-grid{grid-template-columns:1fr}}
+.demo .tele2{aspect-ratio:16/9;background:#000;border:10px solid #1c1c1c;border-radius:10px;overflow:hidden}
+.demo .tele2 iframe{width:100%;height:100%;border:0;pointer-events:none}
+.demo .cel2{width:100%;max-width:320px;height:600px;margin:0 auto;border:10px solid #222;border-radius:34px;overflow:hidden;background:#000}
+.demo .cel2 iframe{width:100%;height:100%;border:0}
+.pie-demo{color:var(--tenue);font-size:14px;margin-top:10px;text-align:center}
+
+/* planes */
+.planes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+@media (max-width:900px){.planes{grid-template-columns:1fr}}
+.plan{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:28px;display:flex;flex-direction:column}
+.plan.top{border:2px solid var(--naranja);position:relative}
+.plan.top:before{content:"El más pedido";position:absolute;top:-13px;left:24px;background:var(--naranja);color:#1b0f06;font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px}
+.plan h3{font:700 24px Oswald,sans-serif;margin:0 0 4px;color:var(--crema)}
+.plan .precio{font:700 30px Oswald,sans-serif;color:var(--naranja);margin:10px 0 16px}
+.plan ul{list-style:none;padding:0;margin:0 0 22px;color:var(--tenue);flex:1}
+.plan li{padding:6px 0 6px 26px;position:relative}
+.plan li:before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:700}
+
+/* quiénes somos */
+.nosotros .cont{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+@media (max-width:900px){.nosotros .cont{grid-template-columns:1fr}}
+.nosotros img{width:100%;border-radius:18px;border:1px solid var(--borde)}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.datos div{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:14px;text-align:center}
+.datos b{display:block;font:700 22px Oswald,sans-serif;color:var(--naranja)}
+.datos span{font-size:13px;color:var(--tenue)}
+
+/* registro */
+.registro{background:radial-gradient(800px 400px at 50% 0%,#b3261e30,transparent 70%),var(--fondo)}
+.form{max-width:760px;margin:34px auto 0;background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.form{grid-template-columns:1fr}}
+.form .ancho{grid-column:1/-1}
+.form label{display:block;font-size:13px;color:var(--tenue);margin-bottom:5px}
+.form input,.form select,.form textarea{width:100%;background:#0f0b08;border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:12px;font:inherit}
+.form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--naranja);border-color:transparent}
+.gracias{display:none;text-align:center;padding:20px}
+.error{color:#ff8a7a;min-height:20px}
+
+footer{border-top:1px solid #ffffff10;padding:34px 0;color:var(--tenue);font-size:14px}
+footer .cont{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ventana de entrar */
+dialog{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;width:min(420px,92vw);padding:26px}
+dialog::backdrop{background:#000b}
+dialog input{width:100%;background:#0f0b08;border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:14px;font:600 22px Inter,sans-serif;letter-spacing:2px;text-align:center;margin:12px 0}
+</style></head>
+<body>
+
+<header><div class="cont">
+  <a class="logo" href="#"><div class="marca">GD</div><span>GD Menús</span></a>
+  <nav class="menu"><a href="#beneficios">Qué hace</a><a href="#como">Cómo funciona</a><a href="#demo">Demo en vivo</a><a href="#planes">Planes</a><a href="#nosotros">Quiénes somos</a></nav>
+  <button class="entrar" id="abrirEntrar">🔑 Entrar</button>
+</div></header>
+
+<section class="portada"><div class="cont">
+  <div>
+    <div class="etiqueta">Menús digitales para tu negocio</div>
+    <h1>Tu menú en el celular de tus clientes <em>y en tus teles.</em></h1>
+    <p>Cambias un precio desde tu celular y se cambia al instante en el QR de las mesas y en todas tus pantallas. Sin imprimir, sin diseñadores, sin esperar.</p>
+    <div class="acciones"><a class="btn" href="#registro">Quiero mi menú →</a><a class="btn sec" href="#demo">Ver demo en vivo</a></div>
+    <div class="chips"><span>✓ <b>QR</b> para las mesas</span><span>✓ <b>Teles</b> sincronizadas</span><span>✓ Todo en <b>español</b></span></div>
+  </div>
+  <div class="escena">
+    <div class="tele"><iframe src="/tv.html?n=a&tv=1" title="Menú en la tele" loading="lazy" scrolling="no"></iframe></div>
+    <div class="cel"><iframe src="/menu.html?n=a" title="Menú en el celular" loading="lazy" scrolling="no"></iframe></div>
+    <div class="burbuja">¿Se acabó algo? Lo apagas y en la tele sale <span style="color:#b3261e">AGOTADO</span><small>Desde tu celular, en 2 segundos</small></div>
+  </div>
+</div></section>
+
+<section id="beneficios"><div class="cont">
+  <div class="etiqueta">Qué hace por ti</div>
+  <h2>Todo tu menú, en un solo lugar</h2>
+  <p class="sub">Un solo sistema para el menú del QR y las pantallas de tu negocio. Lo manejas tú mismo desde tu celular, con tu PIN.</p>
+  <div class="rejilla">
+    <div class="caja"><div class="ico">📱</div><h3>Menú con QR</h3><p>Tus clientes escanean en la mesa y ven tus platillos con foto, precio y descripción. No necesitan bajar nada.</p></div>
+    <div class="caja"><div class="ico">📺</div><h3>Menú en tus teles</h3><p>Tus pantallas rotan el menú solas. Si tienes 4 teles, cada una enseña una página distinta y cambian al mismo tiempo.</p></div>
+    <div class="caja"><div class="ico">💲</div><h3>Cambia precios al instante</h3><p>Escribes el precio nuevo en tu celular y se actualiza en el QR y en las teles. Se acabaron los menús viejos.</p></div>
+    <div class="caja"><div class="ico">🚫</div><h3>Apaga lo que se acabó</h3><p>Un botón y el platillo desaparece del QR y en la tele sale “AGOTADO”. Nada de clientes molestos.</p></div>
+    <div class="caja"><div class="ico">🎨</div><h3>Usa tu propio diseño</h3><p>¿Ya tienes tu menú hecho en Canva? Lo ponemos en tus teles y los precios se siguen cambiando solos.</p></div>
+    <div class="caja"><div class="ico">🤝</div><h3>Te lo instalamos</h3><p>Nosotros subimos tu menú, tus fotos y conectamos tus teles. Te atendemos en español.</p></div>
+  </div>
+</div></section>
+
+<section id="como" style="background:var(--fondo2)"><div class="cont">
+  <div class="etiqueta">Cómo funciona</div>
+  <h2>Listo en 3 pasos</h2>
+  <div class="pasos">
+    <div class="paso"><h3>Nos mandas tu menú</h3><p>Una foto de tu menú actual o tu diseño de Canva. Nosotros capturamos platillos, precios y fotos.</p></div>
+    <div class="paso"><h3>Te damos tu QR y tus teles</h3><p>Te entregamos tu QR para imprimir y una dirección corta para cada tele, como <b>gdmenus.com/a1</b>.</p></div>
+    <div class="paso"><h3>Tú lo manejas</h3><p>Entras con tu código y tu PIN para cambiar precios, fotos y apagar lo que se acabe. Así de fácil.</p></div>
+  </div>
+</div></section>
+
+<section><div class="cont">
+  <div class="etiqueta">Para quién es</div>
+  <h2>Hecho para negocios de comida</h2>
+  <p class="sub">Taquerías, restaurantes, neverías, food trucks, cafeterías, panaderías y más.</p>
+  <div class="negocios">
+    <div class="neg"><img src="/fotos/asadero-gd/tacos.jpg" alt="Tacos" loading="lazy"><span>Taquerías</span></div>
+    <div class="neg"><img src="/fotos/asadero-gd/plato-birria.jpg" alt="Birria" loading="lazy"><span>Restaurantes</span></div>
+    <div class="neg"><img src="/fotos/asadero-gd/esquite.jpg" alt="Esquite" loading="lazy"><span>Antojitos y snacks</span></div>
+    <div class="neg"><img src="/fotos/asadero-gd/coctel-camaron.jpg" alt="Cóctel de camarón" loading="lazy"><span>Mariscos</span></div>
+    <div class="neg"><img src="/fotos/asadero-gd/tostilocos.jpg" alt="Tostilocos" loading="lazy"><span>Botanas</span></div>
+    <div class="neg"><img src="/fotos/asadero-gd/burritos.jpg" alt="Burritos" loading="lazy"><span>Food trucks</span></div>
+    <div class="neg"><img src="/fotos/asadero-gd/torta-regular.jpg" alt="Torta" loading="lazy"><span>Torterías</span></div>
+    <div class="neg"><img src="/fotos/asadero-gd/protein-bowl.jpg" alt="Bowl" loading="lazy"><span>Comida saludable</span></div>
+  </div>
+</div></section>
+
+<section class="demo" id="demo"><div class="cont">
+  <div class="etiqueta">Demo en vivo</div>
+  <h2>Así se ve un negocio con GD Menús</h2>
+  <p class="sub">Esto no es una foto: es el menú real de nuestra demo, funcionando ahorita. Toca el celular para moverte por el menú.</p>
+  <div class="demo-grid">
+    <div><div class="tele2"><iframe src="/tv.html?n=a&tv=2" title="Tele de la demo" loading="lazy" scrolling="no"></iframe></div><div class="pie-demo">La tele cambia de página cada 20 segundos</div></div>
+    <div><div class="cel2"><iframe src="/menu.html?n=a" title="Menú QR de la demo" loading="lazy"></iframe></div><div class="pie-demo">Lo que ve tu cliente al escanear el QR</div></div>
+  </div>
+</div></section>
+
+<section id="planes"><div class="cont">
+  <div class="etiqueta">Planes</div>
+  <h2>Escoge lo que tu negocio necesita</h2>
+  <p class="sub">Te instalamos todo y pagas una mensualidad. Sin contratos largos.</p>
+  <div class="planes">
+    <div class="plan"><h3>Menú QR</h3><div class="precio">Pregunta tu precio</div><ul><li>Menú con fotos para el celular</li><li>QR para imprimir en tus mesas</li><li>Cambias precios cuando quieras</li><li>Apagas lo que se acabe</li></ul><a class="btn sec" href="#registro">Me interesa</a></div>
+    <div class="plan top"><h3>QR + Teles</h3><div class="precio">Pregunta tu precio</div><ul><li>Todo lo del plan Menú QR</li><li>Menú en tus pantallas (hasta 4 teles)</li><li>Precios y “AGOTADO” en la tele al instante</li><li>Usamos tu diseño de Canva</li></ul><a class="btn" href="#registro">Me interesa</a></div>
+    <div class="plan"><h3>Completo</h3><div class="precio">Pregunta tu precio</div><ul><li>Todo lo del plan QR + Teles</li><li>Teles ilimitadas</li><li>Te capturamos el menú completo</li><li>Ayuda para conectar tus teles</li></ul><a class="btn sec" href="#registro">Me interesa</a></div>
+  </div>
+</div></section>
+
+<section class="nosotros" id="nosotros" style="background:var(--fondo2)"><div class="cont">
+  <div>
+    <div class="etiqueta">Quiénes somos</div>
+    <h2>Somos General Distribution</h2>
+    <p class="sub" style="font-size:17px">Una empresa hispana que trabaja todos los días con tiendas y negocios de comida. Conocemos lo que pasa detrás del mostrador: los precios suben, los productos se acaban y no hay tiempo para estar cambiando menús. Por eso creamos GD Menús: una forma fácil de tener tu menú siempre al día.</p>
+    <div class="datos"><div><b>QR</b><span>para tus mesas</span></div><div><b>TV</b><span>en tus pantallas</span></div><div><b>ES</b><span>atención en español</span></div></div>
+  </div>
+  <img src="/fotos/asadero-gd/tele1.jpg" alt="Ejemplo de menú en tele" loading="lazy">
+</div></section>
+
+<section class="registro" id="registro"><div class="cont" style="text-align:center">
+  <div class="etiqueta">Empieza hoy</div>
+  <h2>¿Quieres tu menú digital?</h2>
+  <p class="sub" style="margin:0 auto">Déjanos tus datos y te llamamos para enseñarte cómo quedaría tu negocio.</p>
+  <form class="form" id="form" novalidate>
+    <div><label>Tu nombre *</label><input name="nombre" autocomplete="name" required></div>
+    <div><label>Nombre de tu negocio</label><input name="negocio" autocomplete="organization"></div>
+    <div><label>Teléfono / WhatsApp *</label><input name="telefono" type="tel" autocomplete="tel"></div>
+    <div><label>Correo</label><input name="correo" type="email" autocomplete="email"></div>
+    <div><label>Ciudad</label><input name="ciudad" autocomplete="address-level2"></div>
+    <div><label>Tipo de negocio</label><select name="tipo"><option></option><option>Taquería</option><option>Restaurante</option><option>Nevería / paletería</option><option>Food truck</option><option>Cafetería</option><option>Panadería</option><option>Otro</option></select></div>
+    <div class="ancho"><label>¿Cuántas teles tienes para el menú?</label><select name="teles"><option></option><option>Ninguna (sólo QR)</option><option>1</option><option>2</option><option>3</option><option>4 o más</option></select></div>
+    <div class="ancho"><label>¿Algo más que quieras decirnos?</label><textarea name="mensaje" rows="3"></textarea></div>
+    <div class="ancho"><div class="error" id="error"></div><button class="btn" style="width:100%;justify-content:center" id="enviar">Quiero que me llamen</button></div>
+  </form>
+  <div class="gracias" id="gracias"><h2>¡Gracias! 🙌</h2><p class="sub" style="margin:0 auto">Recibimos tus datos. Te contactamos muy pronto.</p></div>
+</div></section>
+
+<footer><div class="cont">
+  <div>© <span id="anio"></span> GD Menús · General Distribution</div>
+  <div><a href="#registro">Contacto</a> · <a href="#" id="abrirEntrar2">Entrar con mi código</a></div>
+</div></footer>
+
+<dialog id="dlgEntrar">
+  <h2 style="font-size:26px;margin:0">Entrar a mi menú</h2>
+  <p style="color:var(--tenue);margin:6px 0 0">Escribe tu código de cliente (el que te dimos, por ejemplo <b>a</b>).</p>
+  <input id="codigo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Tu código">
+  <div class="error" id="errEntrar"></div>
+  <div style="display:grid;gap:10px">
+    <button class="btn" id="irApp" style="justify-content:center">Entrar a mi app (con PIN)</button>
+    <button class="btn sec" id="irMenu" style="justify-content:center">Sólo ver mi menú</button>
+    <button class="btn sec" id="cerrar" style="justify-content:center;border-color:#ffffff30;color:var(--tenue)">Cancelar</button>
+  </div>
+</dialog>
+
+<script>
+document.getElementById('anio').textContent = new Date().getFullYear();
+const dlg = document.getElementById('dlgEntrar'), cod = document.getElementById('codigo'), errE = document.getElementById('errEntrar');
+const abrir = e => { e && e.preventDefault(); errE.textContent = ''; dlg.showModal(); cod.focus(); };
+document.getElementById('abrirEntrar').onclick = abrir; document.getElementById('abrirEntrar2').onclick = abrir;
+document.getElementById('cerrar').onclick = () => dlg.close();
+async function ir(destino){
+  const c = cod.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if(!c){ errE.textContent = 'Escribe tu código.'; return; }
+  errE.textContent = 'Buscando…';
+  try{
+    const r = await fetch('/api/menu/' + c);
+    if(!r.ok){ errE.textContent = 'No encontramos ese código. Revísalo o pregúntanos.'; return; }
+  }catch(e){ errE.textContent = 'Sin conexión. Intenta de nuevo.'; return; }
+  location.href = destino === 'app' ? '/dueno.html?n=' + c : '/menu.html?n=' + c;
+}
+document.getElementById('irApp').onclick = () => ir('app');
+document.getElementById('irMenu').onclick = () => ir('menu');
+cod.onkeydown = e => { if(e.key === 'Enter') ir('app'); };
+
+document.getElementById('form').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, d = Object.fromEntries(new FormData(f)), err = document.getElementById('error'), b = document.getElementById('enviar');
+  if(!d.nombre.trim()){ err.textContent = 'Pon tu nombre.'; f.nombre.focus(); return; }
+  if(!d.telefono.trim() && !d.correo.trim()){ err.textContent = 'Pon un teléfono o un correo para contactarte.'; f.telefono.focus(); return; }
+  err.textContent = ''; b.disabled = true; b.textContent = 'Enviando…';
+  try{
+    const r = await fetch('/api/prospecto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error || 'No se pudo enviar');
+    f.style.display = 'none'; document.getElementById('gracias').style.display = 'block';
+  }catch(x){ err.textContent = x.message; b.disabled = false; b.textContent = 'Quiero que me llamen'; }
+};
+</script>
+</body></html>

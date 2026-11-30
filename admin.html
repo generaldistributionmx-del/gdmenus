@@ -68,6 +68,7 @@ function pintar(lista){
       <a class="btn sec" style="text-decoration:none;font-size:13px" href="menu.html?n=${esc(n.slug)}" target="_blank">Ver</a>
       <button class="btn" style="font-size:13px" data-ficha="${esc(n.slug)}">Información</button>
       <button class="btn sec" style="font-size:13px" data-pin="${esc(n.slug)}">PIN nuevo</button></div>`; }).join('')}
+    <div id="prospectos"></div>
     <h2 style="font-family:Oswald;color:var(--crema);margin-top:28px">Agregar cliente</h2>
     <div style="color:var(--tenue);font-size:13px">Llena los espacios del negocio nuevo. Sólo el nombre es obligatorio; lo demás lo puedes completar después.</div>
     <div id="formNuevo"></div>
@@ -91,6 +92,7 @@ function pintar(lista){
   });
   app.querySelectorAll('[data-ficha]').forEach(x => x.onclick = () => abrirFicha(lista.find(n => n.slug === x.dataset.ficha)));
   formularioNuevo(document.getElementById('formNuevo'));
+  cargarProspectos();
   document.getElementById('aOk').onclick = async () => {
     const r = await api('/api/admin/cambiar-pin', { actual: document.getElementById('aAct').value, nuevo: document.getElementById('aNue').value }, token);
     if(!r.ok) return aviso(r.d.error || 'No se pudo');
@@ -102,7 +104,7 @@ function pintar(lista){
 function mostrarPin(h){ const b = document.getElementById('pinbox'); b.innerHTML = h; b.style.display = 'block'; }
 async function recargar(){ const r = await api('/api/admin/negocios', null, token); if(r.ok){ pintar(r.d); return r.d; } inicio(); }
 </script>
-<script src="/ficha.js?v=3"></script>
+<script src="/ficha.js?v=4"></script>
 <script>
 inicio();
 </script>
