@@ -180,6 +180,22 @@ function achicar(f, max){ return new Promise((ok, mal) => { const img = new Imag
   c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   ok(c.toDataURL('image/jpeg', .85)); URL.revokeObjectURL(img.src); }; img.onerror = () => mal(new Error('No es una imagen')); img.src = URL.createObjectURL(f); }); }
 
+async function cargarClientes(){
+  const caja = document.getElementById('misClientes'); if(!caja) return;
+  const r = await api('/api/dueno/clientes', null, token);
+  if(!r.ok){ caja.innerHTML = '<b>Clientes para mandar especiales</b><div style="color:var(--tenue);font-size:13px;margin-top:4px">No se pudo cargar la lista.</div>'; return; }
+  const si = r.d.filter(c => c.especiales);
+  caja.innerHTML = `<b>Clientes para mandar especiales</b>
+    <div style="color:var(--tenue);font-size:13px;margin:4px 0 10px">Los que pusieron su correo al pedir por WhatsApp. <b>${si.length}</b> quieren recibir especiales.</div>
+    ${si.length ? `<button class="btn" id="copiarCorreos" style="margin-bottom:10px">Copiar los ${si.length} correos</button>` : ''}
+    ${r.d.length ? r.d.map(c => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #2a2019;font-size:14px;${c.especiales ? '' : 'opacity:.5'}">
+      <span><b>${esc(c.nombre || '—')}</b><br><span style="color:var(--tenue)">${esc(c.correo)}</span></span>
+      <span style="color:var(--tenue);text-align:right;white-space:nowrap">${c.pedidos} pedido(s)<br>${esc(c.ultimo)}${c.especiales ? '' : ' · no quiere especiales'}</span></div>`).join('')
+      : '<div style="color:var(--tenue)">Todavía no hay correos. Llegan cuando tus clientes piden por WhatsApp y ponen su correo.</div>'}`;
+  const b = document.getElementById('copiarCorreos');
+  if(b) b.onclick = async () => { const t = si.map(c => c.correo).join(', ');
+    try{ await navigator.clipboard.writeText(t); aviso('Correos copiados. Pégalos en tu correo (en CCO).'); }catch(e){ mostrarLink('Copia los correos:', t); } };
+}
 function waBonito(w){ const d = String(w || '').replace(/\D/g, ''); const t = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
   return t.length === 10 ? `${t.slice(0,3)}-${t.slice(3,6)}-${t.slice(6)}` : (w || ''); }
 function vNegocio(){
@@ -192,11 +208,13 @@ function vNegocio(){
         <span class="sw"><input type="checkbox" id="nPed" ${neg.pedidos ? 'checked' : ''}><span></span></span> Recibir pedidos por WhatsApp</label>
       <label>Número de WhatsApp donde te llegan los pedidos</label><input id="nWa" type="tel" inputmode="tel" value="${esc(waBonito(neg.whatsapp))}" placeholder="Ej. 801-555-1234">
       <div style="color:var(--tenue);font-size:12px;margin-top:6px">Al cambiar esto, dale a <b>Guardar cambios</b> abajo.</div></div>
+    <div class="panel" id="misClientes"><b>Clientes para mandar especiales</b><div style="color:var(--tenue);font-size:13px;margin-top:4px">Cargando…</div></div>
     <div class="panel"><b>Cambiar mi PIN</b><div class="dos" style="margin-top:6px"><div><label>PIN actual</label><input id="pA" type="password" inputmode="numeric" maxlength="6"></div>
     <div><label>PIN nuevo (6 números)</label><input id="pN" type="password" inputmode="numeric" maxlength="6"></div></div>
     <button class="btn" id="pOk" style="margin-top:10px">Cambiar PIN</button></div>`;
   document.getElementById('nNom').oninput = e => { neg.nombre = e.target.value; cambios(); };
   document.getElementById('nLema').oninput = e => { neg.lema = e.target.value; cambios(); };
+  cargarClientes();
   document.getElementById('nPed').onchange = e => { neg.pedidos = e.target.checked; cambios(); };
   document.getElementById('nWa').oninput = e => { neg.whatsapp = e.target.value; cambios(); };
   document.getElementById('pOk').onclick = async () => {

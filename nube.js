@@ -35,6 +35,8 @@
     if((m = /^\/api\/menu\/([a-z0-9-]+)$/.exec(ruta))) return rpc('menu_publico', { p_slug: m[1] });
     switch(ruta){
       case '/api/ip': return { status: 200, d: { ip: location.hostname, puerto: '' } };
+      case '/api/cliente': return rpc('menu_cliente_guardar', { p_slug: b.slug, p_nombre: b.nombre || '', p_correo: b.correo || '', p_especiales: !!b.especiales });
+      case '/api/dueno/clientes': return rpc('menu_dueno_clientes', { p_token: token });
       case '/api/prospecto': return rpc('menu_prospecto_nuevo', { p: b });
       case '/api/admin/prospectos': return rpc('menu_admin_prospectos', { p_token: token });
       case '/api/admin/prospecto-visto': return rpc('menu_admin_prospecto_visto', { p_token: token, p_id: b.id, p_visto: !!b.visto });

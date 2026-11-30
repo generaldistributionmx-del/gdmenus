@@ -72,7 +72,7 @@ const dinero = n => '$' + n.toFixed(2);
 // ===== pedido (sólo si el negocio tiene pedidos por WhatsApp) =====
 const LLAVE = 'pedido-' + slug;
 let pedido = {};          // id -> cantidad
-let cliente = { nombre: '', tipo: 'Para llevar', nota: '' };
+let cliente = { nombre: '', correo: '', especiales: true, tipo: 'Para llevar', nota: '' };
 try{ const g = JSON.parse(localStorage.getItem(LLAVE) || '{}'); pedido = g.pedido || {}; cliente = { ...cliente, ...(g.cliente || {}) }; }catch(e){}
 function guardarPedido(){ try{ localStorage.setItem(LLAVE, JSON.stringify({ pedido, cliente })); }catch(e){} }
 function lineas(){ return Object.entries(pedido).map(([id, c]) => ({ p: datos.platillos.find(x => x.id === id), c })).filter(l => l.p && l.c > 0); }
@@ -139,6 +139,8 @@ function abrirPedido(){
     <div class="total"><span>Total</span><span>${dinero(t.total)}</span></div>
     <div style="color:var(--tenue);font-size:12px">Más impuestos, si aplican. <b>Pagas al recoger</b> (efectivo o tarjeta en la caja).</div>
     <label class="lbl">Tu nombre</label><input id="pNom" value="${esc(cliente.nombre)}" autocomplete="given-name" placeholder="Para saber de quién es el pedido">
+    <label class="lbl">Tu correo electrónico (opcional)</label><input id="pCorreo" type="email" inputmode="email" autocomplete="email" value="${esc(cliente.correo)}" placeholder="tucorreo@ejemplo.com">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px;color:var(--tenue);cursor:pointer"><input type="checkbox" id="pEsp" ${cliente.especiales ? 'checked' : ''} style="width:auto;accent-color:#25d366"> Quiero recibir especiales y promociones por correo</label>
     <div class="tipo">${['Para llevar', 'Para comer aquí'].map(o => `<label><input type="radio" name="tipo" value="${o}" ${cliente.tipo === o ? 'checked' : ''}>${o}</label>`).join('')}</div>
     <label class="lbl">Nota (opcional)</label><input id="pNota" value="${esc(cliente.nota)}" placeholder="Ej. sin cebolla, salsa aparte">
     <div id="pErr" style="color:#ff8a7a;min-height:20px;margin-top:8px"></div>
@@ -146,16 +148,22 @@ function abrirPedido(){
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" id="pSeguir" style="flex:1">Seguir viendo el menú</button><button class="btn sec" id="pVaciar" style="color:#ff8a7a">Vaciar</button></div>`;
   if(!dlg.open) dlg.showModal();
   const leer = () => { cliente.nombre = dlg.querySelector('#pNom').value.trim(); cliente.nota = dlg.querySelector('#pNota').value.trim();
+                       cliente.correo = dlg.querySelector('#pCorreo').value.trim(); cliente.especiales = dlg.querySelector('#pEsp').checked;
                        cliente.tipo = (dlg.querySelector('input[name=tipo]:checked') || {}).value || 'Para llevar'; guardarPedido(); };
   dlg.onclick = e => { const m = e.target.closest('[data-mas]'), r = e.target.closest('[data-menos]');
     if(m || r){ leer(); cambiar((m || r).dataset[m ? 'mas' : 'menos'], m ? 1 : -1); if(!totales().piezas){ dlg.close(); return; } abrirPedido(); } };
   dlg.querySelector('#pSeguir').onclick = () => { leer(); dlg.close(); };
   dlg.querySelector('#pVaciar').onclick = () => { pedido = {}; guardarPedido(); dlg.close(); pintar(); pintarBarra(); };
-  dlg.querySelector('#pEnviar').onclick = () => {
+  dlg.querySelector('#pEnviar').onclick = async () => {
     leer();
-    if(!cliente.nombre){ dlg.querySelector('#pErr').textContent = 'Escribe tu nombre para tu pedido.'; dlg.querySelector('#pNom').focus(); return; }
+    const err = dlg.querySelector('#pErr');
+    if(!cliente.nombre){ err.textContent = 'Escribe tu nombre para tu pedido.'; dlg.querySelector('#pNom').focus(); return; }
+    if(cliente.correo && !/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(cliente.correo)){ err.textContent = 'Ese correo no se ve bien. Revísalo o déjalo vacío.'; dlg.querySelector('#pCorreo').focus(); return; }
+    // el correo se guarda para el negocio (para mandar especiales); si falla, el pedido sigue igual
+    if(cliente.correo){ try{ await fetch('/api/cliente', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug, nombre: cliente.nombre, correo: cliente.correo, especiales: cliente.especiales }) }); }catch(e){} }
     const ls2 = lineas(), t2 = totales();
-    const texto = [`🧾 *Pedido — ${datos.nombre}*`, `👤 ${cliente.nombre}`, `📍 ${cliente.tipo}`, '',
+    const texto = [`🧾 *Pedido — ${datos.nombre}*`, `👤 ${cliente.nombre}`, ...(cliente.correo ? [`✉️ ${cliente.correo}${cliente.especiales ? ' (quiere especiales)' : ''}`] : []), `📍 ${cliente.tipo}`, '',
       ...ls2.map(l => `• ${l.c} x ${l.p.nombre} — ${dinero(l.c * l.p.precio)}`), '',
       `*Total: ${dinero(t2.total)}* (más impuestos si aplican)`,
       ...(cliente.nota ? [`📝 ${cliente.nota}`] : []), '💵 Pago al recoger'].join('\n');
