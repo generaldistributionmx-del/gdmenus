@@ -119,6 +119,11 @@ nav.menu a{text-decoration:none}nav.menu a:hover{color:var(--crema)}
 .form label{display:block;font-size:13px;color:var(--tenue);margin-bottom:5px}
 .form input,.form select,.form textarea{width:100%;background:#0f0b08;border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:12px;font:inherit}
 .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--naranja);border-color:transparent}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:640px){.opciones{grid-template-columns:1fr}}
+.opciones label{display:flex;align-items:center;gap:10px;margin:0;background:#0f0b08;border:1px solid var(--borde);border-radius:10px;padding:12px;color:var(--texto);font-size:15px;cursor:pointer}
+.opciones label:has(input:checked){border-color:var(--naranja);background:#f07a1f18}
+.opciones input{width:auto !important;accent-color:var(--naranja)}
 .gracias{display:none;text-align:center;padding:20px}
 .error{color:#ff8a7a;min-height:20px}
 
@@ -240,7 +245,13 @@ dialog .lbl small{color:var(--tenue);font-weight:400}
     <div><label>Ciudad</label><input name="ciudad" autocomplete="address-level2"></div>
     <div><label>Tipo de negocio</label><select name="tipo"><option></option><option>Taquería</option><option>Restaurante</option><option>Nevería / paletería</option><option>Food truck</option><option>Cafetería</option><option>Panadería</option><option>Otro</option></select></div>
     <div class="ancho"><label>¿Cuántas teles tienes para el menú?</label><select name="teles"><option></option><option>Ninguna (sólo QR)</option><option>1</option><option>2</option><option>3</option><option>4 o más</option></select></div>
-    <div class="ancho"><label><input type="checkbox" name="whatsapp_pedidos" value="Sí" style="width:auto;margin-right:8px">Me interesa recibir pedidos por WhatsApp</label></div>
+    <div class="ancho"><label>¿Qué te interesa? (escoge los que quieras)</label>
+      <div class="opciones">
+        <label><input type="checkbox" name="interes" value="Menú QR"> 📱 Menú con QR</label>
+        <label><input type="checkbox" name="interes" value="Teles"> 📺 Menú en mis teles</label>
+        <label><input type="checkbox" name="interes" value="Pedidos por WhatsApp"> 💬 Pedidos por WhatsApp</label>
+        <label><input type="checkbox" name="interes" value="Todo"> ⭐ Quiero todo</label>
+      </div></div>
     <div class="ancho"><label>¿Algo más que quieras decirnos?</label><textarea name="mensaje" rows="3"></textarea></div>
     <div class="ancho"><div class="error" id="error"></div><button class="btn" style="width:100%;justify-content:center" id="enviar">Quiero que me llamen</button></div>
   </form>
@@ -300,10 +311,16 @@ document.getElementById('irMenu').onclick = () => ir('menu');
 cod.onkeydown = e => { if(e.key === 'Enter') pinI.focus(); };
 pinI.onkeydown = e => { if(e.key === 'Enter') ir('app'); };
 
+document.querySelectorAll('.plan a[href="#registro"]').forEach(a => a.addEventListener('click', () => {
+  const t = a.closest('.plan').querySelector('h3').textContent;
+  const marca = { 'Menú QR': ['Menú QR'], 'QR + Teles': ['Menú QR', 'Teles'], 'Pedidos por WhatsApp': ['Pedidos por WhatsApp'], 'Completo': ['Todo'] }[t] || [];
+  document.querySelectorAll('input[name=interes]').forEach(c => c.checked = marca.includes(c.value));
+}));
 document.getElementById('form').onsubmit = async e => {
   e.preventDefault();
   const f = e.target, d = Object.fromEntries(new FormData(f)), err = document.getElementById('error'), b = document.getElementById('enviar');
-  if(d.whatsapp_pedidos){ d.mensaje = '[Le interesan pedidos por WhatsApp] ' + (d.mensaje || ''); } delete d.whatsapp_pedidos;
+  const intereses = new FormData(f).getAll('interes'); delete d.interes;
+  if(intereses.length){ d.mensaje = '[Le interesa: ' + intereses.join(', ') + '] ' + (d.mensaje || ''); }
   if(!d.nombre.trim()){ err.textContent = 'Pon tu nombre.'; f.nombre.focus(); return; }
   if(!d.telefono.trim() && !d.correo.trim()){ err.textContent = 'Pon un teléfono o un correo para contactarte.'; f.telefono.focus(); return; }
   err.textContent = ''; b.disabled = true; b.textContent = 'Enviando…';
