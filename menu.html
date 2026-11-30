@@ -38,7 +38,7 @@ footer{text-align:center;color:#5d5246;font-size:12px;padding:20px}
 <main id="lista"></main>
 <footer>Precios sujetos a cambio</footer>
 <script>
-const slug = new URLSearchParams(location.search).get('n') || 'asadero-gd';
+const slug = new URLSearchParams(location.search).get('n') || 'a';
 // el botón de Inicio sólo sale en la demo (el cliente que escanea el QR no lo ve)
 if(new URLSearchParams(location.search).get('inicio')) document.getElementById('inicio').style.display = 'inline-block';
 let datos = null, cat = 'Todo';

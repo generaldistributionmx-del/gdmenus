@@ -81,7 +81,7 @@ let borrador = {};
 function formularioNuevo(caja){
   caja.innerHTML = `<div class="ficha-form">${camposFicha(borrador)}
     <h3>Acceso del dueño</h3><div class="campos">
-      <div><label>Dirección web (se llena sola)</label><input id="cSlug" placeholder="ej. neveria-rosy" value="${esc(borrador._slug || '')}"></div>
+      <div><label>Dirección web corta (gdmenus.com/...)</label><input id="cSlug" placeholder="corta, ej. tg o rosy" value="${esc(borrador._slug || '')}"></div>
       <div><label>PIN del dueño (6 números)</label><input id="cPin" inputmode="numeric" maxlength="6" placeholder="vacío = el sistema pone uno" value="${esc(borrador._pin || '')}"></div></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sec" id="cLimpiar">Borrar todo</button><button class="btn" id="cOk">Crear cliente</button></div></div>`;
   const nom = caja.querySelector('[data-k="nombre"]'), slug = caja.querySelector('#cSlug');

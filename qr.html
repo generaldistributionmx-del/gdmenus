@@ -22,7 +22,7 @@ main{max-width:460px;margin:0 auto;padding:16px;text-align:center}
 </main>
 <script src="/pin.js?v=2"></script>
 <script>
-const slug = new URLSearchParams(location.search).get('n') || 'asadero-gd';
+const slug = new URLSearchParams(location.search).get('n') || 'a';
 (async () => {
   const m = await api('/api/menu/' + slug); document.getElementById('nombre').textContent = m.d.nombre || slug;
   const r = await api('/api/ip');

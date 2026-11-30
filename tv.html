@@ -31,7 +31,7 @@ html,body{height:100%;overflow:hidden;background:#000}
 <div id="lienzo"></div><div id="dbg"></div>
 <script>
 const q = new URLSearchParams(location.search);
-const slug = q.get('n') || 'asadero-gd', tv = Math.max(1, parseInt(q.get('tv')) || 1), SEG = 20;
+const slug = q.get('n') || 'a', tv = Math.max(1, parseInt(q.get('tv')) || 1), SEG = 20;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let datos = null, paginas = [], ultima = -1, ver = -1;
 function escalar(){ const s = Math.min(innerWidth/1920, innerHeight/1080), l = document.getElementById('lienzo');

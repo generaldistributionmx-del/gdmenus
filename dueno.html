@@ -58,7 +58,7 @@ main{max-width:1100px}
 <dialog id="dlg"></dialog>
 <script src="/pin.js?v=2"></script>
 <script>
-const slug = new URLSearchParams(location.search).get('n') || 'asadero-gd';
+const slug = new URLSearchParams(location.search).get('n') || 'a';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let token = sessionStorage.getItem('tok-' + slug) || '';
 let neg = null, original = '', vista = 'qr', filtro = 'Todo';

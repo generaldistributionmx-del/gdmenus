@@ -22,7 +22,7 @@ body{padding:16px}
 <div style="color:var(--tenue);text-align:center;margin-bottom:14px">Así se ven las 4 teles del restaurante al mismo tiempo. Cambian juntas cada 20 segundos, cada una con una página distinta.</div>
 <div class="rej" id="rej"></div>
 <script>
-const slug = new URLSearchParams(location.search).get('n') || 'asadero-gd';
+const slug = new URLSearchParams(location.search).get('n') || 'a';
 document.getElementById('rej').innerHTML = [1,2,3,4].map(n => `<div><div class="tele"><iframe src="tv.html?n=${slug}&tv=${n}" title="Tele ${n}" scrolling="no"></iframe></div>
   <div class="pie"><b>Tele ${n}</b><a href="tv.html?n=${slug}&tv=${n}" target="_blank">Ver en grande ↗</a></div></div>`).join('');
 </script>
