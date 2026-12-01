@@ -88,4 +88,13 @@ async function cargar(){
 }
 cargar(); setInterval(tic, 1000); setInterval(cargar, 30000);
 </script>
+<!-- No dejar que la tele se duerma ni ponga su protector de pantalla (con comerciales) mientras enseña el menú -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nosleep/0.12.0/NoSleep.min.js"></script>
+<script>
+(function(){ try{ const ns = new NoSleep();
+  const despierta = () => { try{ const p = ns.enable(); if(p && p.catch) p.catch(() => {}); }catch(e){} };
+  despierta(); document.addEventListener('visibilitychange', () => { if(!document.hidden) despierta(); });
+  document.addEventListener('click', despierta); document.addEventListener('keydown', despierta); setInterval(despierta, 5 * 60 * 1000);
+}catch(e){} })();
+</script>
 </body></html>
