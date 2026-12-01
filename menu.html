@@ -39,7 +39,13 @@ footer{text-align:center;color:#5d5246;font-size:12px;padding:20px}
 #barraPedido{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0b0806ee;border-top:1px solid #2a2019;z-index:8;display:none}
 #barraPedido button{width:100%;max-width:688px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:#25d366;color:#04230f;border:0;border-radius:14px;padding:14px 18px;font:700 17px Inter,sans-serif;cursor:pointer}
 dialog#dlgPedido{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;width:min(520px,96vw);max-height:92vh;padding:18px}
-dialog#dlgPedido::backdrop{background:#000b}
+dialog#dlgPedido::backdrop,dialog#dlgCarne::backdrop{background:#000b}
+dialog#dlgCarne{background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;width:min(420px,94vw);padding:18px}
+.carnes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.carnes button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#0f0b08;border:1px solid var(--borde);color:var(--texto);border-radius:12px;padding:12px;cursor:pointer;text-align:left}
+.carnes button:hover{border-color:#25d366}
+.carnes button span{color:var(--precio);font-weight:700}.carnes small{color:var(--tenue);font-weight:400}
+.encarro{display:inline-block;margin-top:10px;font-size:13px;color:#7ee2a2}
 .linea{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #2a2019}
 .linea .n{flex:1;min-width:0}
 .linea .n small{display:block;color:var(--tenue)}
@@ -62,6 +68,7 @@ dialog#dlgPedido::backdrop{background:#000b}
 <footer>Precios sujetos a cambio</footer>
 <div id="barraPedido"><button id="verPedido"><span id="bpCant">Ver mi pedido</span><span id="bpTotal">$0.00</span></button></div>
 <dialog id="dlgPedido"></dialog>
+<dialog id="dlgCarne"></dialog>
 <script>
 const slug = new URLSearchParams(location.search).get('n') || 'a';
 // el botón de Inicio sólo sale en la demo (el cliente que escanea el QR no lo ve)
@@ -72,12 +79,28 @@ const dinero = n => '$' + n.toFixed(2);
 
 // ===== pedido (sólo si el negocio tiene pedidos por WhatsApp) =====
 const LLAVE = 'pedido-' + slug;
-let pedido = {};          // id -> cantidad
+let pedido = {};          // "id" o "id|Carne" -> cantidad
 let cliente = { nombre: '', correo: '', especiales: true, tipo: 'Para llevar', nota: '' };
 try{ const g = JSON.parse(localStorage.getItem(LLAVE) || '{}'); pedido = g.pedido || {}; cliente = { ...cliente, ...(g.cliente || {}) }; }catch(e){}
 function guardarPedido(){ try{ localStorage.setItem(LLAVE, JSON.stringify({ pedido, cliente })); }catch(e){} }
-function lineas(){ return Object.entries(pedido).map(([id, c]) => ({ p: datos.platillos.find(x => x.id === id), c })).filter(l => l.p && l.c > 0); }
-function totales(){ const ls = lineas(); return { piezas: ls.reduce((a, l) => a + l.c, 0), total: ls.reduce((a, l) => a + l.c * l.p.precio, 0) }; }
+// carnes que se pueden escoger para un platillo (sólo las prendidas y las que ese platillo ofrece)
+function carnesDe(id){
+  const c = datos && datos.carnes;
+  if(!c || !Array.isArray(c.platillos) || !c.platillos.includes(id) || !Array.isArray(c.lista)) return [];
+  return c.lista.filter(m => m.activo !== false && m.extras && Object.prototype.hasOwnProperty.call(m.extras, id));
+}
+function lineas(){
+  return Object.entries(pedido).map(([llave, c]) => {
+    const [id, carne] = llave.split('|'), p = datos.platillos.find(x => x.id === id);
+    if(!p || c <= 0) return null;
+    if(!carne) return carnesDe(id).length ? null : { llave, p, c, nombre: p.nombre, precio: p.precio };
+    const m = carnesDe(id).find(x => x.nombre === carne);
+    if(!m) return null;                                   // esa carne se apagó o ya no se ofrece
+    return { llave, p, c, nombre: `${p.nombre} de ${carne.toLowerCase()}`, precio: Math.round((p.precio + (Number(m.extras[id]) || 0)) * 100) / 100 };
+  }).filter(Boolean);
+}
+function enPedido(id){ return lineas().filter(l => l.p.id === id).reduce((a, l) => a + l.c, 0); }
+function totales(){ const ls = lineas(); return { piezas: ls.reduce((a, l) => a + l.c, 0), total: ls.reduce((a, l) => a + l.c * l.precio, 0) }; }
 function cambiar(id, d){ pedido[id] = Math.max(0, Math.min(99, (pedido[id] || 0) + d)); if(!pedido[id]) delete pedido[id]; guardarPedido(); pintar(); pintarBarra(); }
 function pintarBarra(){
   const b = document.getElementById('barraPedido');
@@ -102,7 +125,8 @@ async function cargar(){
   if(!datos.activo){ document.getElementById('lista').innerHTML = '<div class="vacio">El menú no está disponible por el momento.</div>'; document.querySelector('.barra').style.display='none'; return; }
   document.body.classList.toggle('con-pedidos', !!datos.pedidos);
   // si algo del pedido guardado ya no está en el menú (se apagó), se quita
-  Object.keys(pedido).forEach(id => { if(!datos.platillos.some(p => p.id === id)) delete pedido[id]; });
+  const vivas = new Set(lineas().map(l => l.llave));
+  Object.keys(pedido).forEach(k => { if(!vivas.has(k)) delete pedido[k]; }); guardarPedido();
   const cats = ['Todo', ...new Set(datos.platillos.map(p => p.categoria))];
   document.getElementById('cats').innerHTML = cats.map(c => `<button class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   pintar(); pintarBarra();
@@ -113,20 +137,38 @@ function pintar(){
   const grupos = {};
   sel.forEach(p => (grupos[p.categoria] ||= []).push(p));
   const conPedidos = !!datos.pedidos;
-  const html = Object.entries(grupos).map(([c, ps]) => `<h2>${esc(c)}</h2>` + ps.map(p => { const n = pedido[p.id] || 0; return `
+  const html = Object.entries(grupos).map(([c, ps]) => `<h2>${esc(c)}</h2>` + ps.map(p => { const conCarne = carnesDe(p.id).length > 0, n = conCarne ? enPedido(p.id) : (pedido[p.id] || 0); return `
     <div class="plato ${n ? 'lleva' : ''}">
       ${p.foto ? `<img loading="lazy" src="${esc(p.foto)}" alt="">` : `<div class="sin">★</div>`}
       <div class="info"><div class="fila"><b>${esc(p.nombre)}</b><span class="precio">${dinero(p.precio)}</span></div>
       ${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
-      ${conPedidos ? (n ? `<div class="cant"><button data-menos="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${n}</span><button class="mas" data-mas="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`
+      ${conPedidos && conCarne ? `${n ? `<span class="encarro">🛒 ${n} en tu pedido</span>` : ''}<button class="agregar" data-elige="${esc(p.id)}">+ Agregar</button>`
+        : conPedidos ? (n ? `<div class="cant"><button data-menos="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${n}</span><button class="mas" data-mas="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`
                         : `<button class="agregar" data-mas="${esc(p.id)}">+ Agregar</button>`) : ''}</div>
     </div>`; }).join('')).join('');
   document.getElementById('lista').innerHTML = html || '<div class="vacio">No encontramos ese platillo.</div>';
 }
 document.getElementById('lista').onclick = e => {
-  const m = e.target.closest('[data-mas]'), r = e.target.closest('[data-menos]');
-  if(m) cambiar(m.dataset.mas, 1); else if(r) cambiar(r.dataset.menos, -1);
+  const g = e.target.closest('[data-elige]'), m = e.target.closest('[data-mas]'), r = e.target.closest('[data-menos]');
+  if(g) elegirCarne(g.dataset.elige); else if(m) cambiar(m.dataset.mas, 1); else if(r) cambiar(r.dataset.menos, -1);
 };
+
+// ===== escoger la carne =====
+const dlgC = document.getElementById('dlgCarne');
+function elegirCarne(id){
+  const p = datos.platillos.find(x => x.id === id), ms = carnesDe(id);
+  dlgC.innerHTML = `<h2 style="margin:0 0 4px;border:0">${esc(p.nombre)}</h2><div style="color:var(--tenue);margin-bottom:10px">¿De qué carne lo quieres?</div>
+    <div class="carnes">${ms.map(m => { const ex = Number(m.extras[id]) || 0; return `<button data-carne="${esc(m.nombre)}">
+      <b>${esc(m.nombre)}</b><span>${dinero(p.precio + ex)}${ex ? ` <small>(+${dinero(ex)})</small>` : ''}</span></button>`; }).join('')}</div>
+    <button class="btn sec" id="cCerrar" style="width:100%;margin-top:12px">Cancelar</button>`;
+  dlgC.showModal();
+  dlgC.querySelector('#cCerrar').onclick = () => dlgC.close();
+  dlgC.querySelectorAll('[data-carne]').forEach(b => b.onclick = () => {
+    cambiar(id + '|' + b.dataset.carne, 1); dlgC.close();
+    const t = document.getElementById('bpCant'); t.textContent = `✓ ${p.nombre} de ${b.dataset.carne.toLowerCase()} agregado`;
+    setTimeout(pintarBarra, 1600);
+  });
+}
 document.getElementById('cats').onclick = e => { const b = e.target.closest('button'); if(!b) return; cat = b.dataset.c; document.querySelectorAll('.cats button').forEach(x => x.classList.toggle('on', x===b)); pintar(); };
 document.getElementById('buscar').oninput = pintar;
 
@@ -135,9 +177,9 @@ const dlg = document.getElementById('dlgPedido');
 function abrirPedido(){
   const ls = lineas(), t = totales();
   dlg.innerHTML = `<h2 style="margin:0 0 6px;border:0">Mi pedido</h2>
-    ${ls.map(l => `<div class="linea"><div class="n"><b>${esc(l.p.nombre)}</b><small>${dinero(l.p.precio)} c/u</small></div>
-      <div class="cant" style="margin:0"><button data-menos="${esc(l.p.id)}">−</button><span>${l.c}</span><button class="mas" data-mas="${esc(l.p.id)}">+</button></div>
-      <b style="min-width:70px;text-align:right">${dinero(l.c * l.p.precio)}</b></div>`).join('')}
+    ${ls.map(l => `<div class="linea"><div class="n"><b>${esc(l.nombre)}</b><small>${dinero(l.precio)} c/u</small></div>
+      <div class="cant" style="margin:0"><button data-menos="${esc(l.llave)}">−</button><span>${l.c}</span><button class="mas" data-mas="${esc(l.llave)}">+</button></div>
+      <b style="min-width:70px;text-align:right">${dinero(l.c * l.precio)}</b></div>`).join('')}
     <div class="total"><span>Total</span><span>${dinero(t.total)}</span></div>
     <div style="color:var(--tenue);font-size:12px">Más impuestos, si aplican. <b>Pagas al recoger</b> (efectivo o tarjeta en la caja).</div>
     <label class="lbl">Tu nombre</label><input id="pNom" value="${esc(cliente.nombre)}" autocomplete="given-name" placeholder="Para saber de quién es el pedido">
@@ -166,7 +208,7 @@ function abrirPedido(){
       body: JSON.stringify({ slug, nombre: cliente.nombre, correo: cliente.correo, especiales: cliente.especiales }) }); }catch(e){} }
     const ls2 = lineas(), t2 = totales();
     const texto = [`🧾 *Pedido — ${datos.nombre}*`, `👤 ${cliente.nombre}`, ...(cliente.correo ? [`✉️ ${cliente.correo}${cliente.especiales ? ' (quiere especiales)' : ''}`] : []), `📍 ${cliente.tipo}`, '',
-      ...ls2.map(l => `• ${l.c} x ${l.p.nombre} — ${dinero(l.c * l.p.precio)}`), '',
+      ...ls2.map(l => `• ${l.c} x ${l.nombre} — ${dinero(l.c * l.precio)}`), '',
       `*Total: ${dinero(t2.total)}* (más impuestos si aplican)`,
       ...(cliente.nota ? [`📝 ${cliente.nota}`] : []), '💵 Pago al recoger'].join('\n');
     // el pedido NO se borra aquí: si WhatsApp no abre, el cliente no pierde lo que escogió (lo vacía con "Vaciar")
