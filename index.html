@@ -129,6 +129,11 @@ nav.menu a{text-decoration:none}nav.menu a:hover{color:var(--crema)}
 .gracias{display:none;text-align:center;padding:20px}
 .error{color:#ff8a7a;min-height:20px}
 
+.wa-flota{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;align-items:center;gap:10px;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:12px 18px 12px 14px;font-weight:700;box-shadow:0 10px 30px #0008}
+.wa-flota:hover{transform:translateY(-2px)}
+@media (max-width:600px){.wa-flota span{display:none}.wa-flota{padding:14px}}
+.tel-top{text-decoration:none}
+@media (max-width:600px){.tel-top{display:none}}
 footer{border-top:1px solid #ffffff10;padding:34px 0;color:var(--tenue);font-size:14px}
 footer .cont{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
@@ -144,7 +149,7 @@ dialog .lbl small{color:var(--tenue);font-weight:400}
 <header><div class="cont">
   <a class="logo" href="#"><div class="marca">GD</div><span>GD Menús</span></a>
   <nav class="menu"><a href="#beneficios">Qué hace</a><a href="#como">Cómo funciona</a><a href="#demo">Demo en vivo</a><a href="#planes">Planes</a><a href="#nosotros">Quiénes somos</a></nav>
-  <button class="entrar" id="abrirEntrar">🔑 Entrar</button>
+  <div style="display:flex;gap:8px;align-items:center"><a class="entrar tel-top" href="tel:+13856269688">📞 385-626-9688</a><button class="entrar" id="abrirEntrar">🔑 Entrar</button></div>
 </div></header>
 
 <section class="portada"><div class="cont">
@@ -238,7 +243,10 @@ dialog .lbl small{color:var(--tenue);font-weight:400}
 <section class="registro" id="registro"><div class="cont" style="text-align:center">
   <div class="etiqueta">Empieza hoy</div>
   <h2>¿Quieres tu menú digital?</h2>
-  <p class="sub" style="margin:0 auto">Déjanos tus datos y te llamamos para enseñarte cómo quedaría tu negocio.</p>
+  <p class="sub" style="margin:0 auto">Escríbenos por WhatsApp, llámanos o déjanos tus datos y te llamamos para enseñarte cómo quedaría tu negocio.</p>
+  <div class="acciones" style="justify-content:center;margin-top:22px">
+    <a class="btn" style="background:#25d366;color:#04230f" href="https://wa.me/13856269688?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20GD%20Men%C3%BAs" target="_blank" rel="noopener">💬 Escríbenos por WhatsApp</a>
+    <a class="btn sec" href="tel:+13856269688">📞 Llámanos: 385-626-9688</a></div>
   <form class="form" id="form" novalidate>
     <div><label>Tu nombre *</label><input name="nombre" autocomplete="name" required></div>
     <div><label>Nombre de tu negocio</label><input name="negocio" autocomplete="organization"></div>
@@ -262,7 +270,7 @@ dialog .lbl small{color:var(--tenue);font-weight:400}
 
 <footer><div class="cont">
   <div>© <span id="anio"></span> GD Menús · General Distribution</div>
-  <div><a href="#registro">Contacto</a> · <a href="#" id="abrirEntrar2">Entrar con mi código</a></div>
+  <div><a href="tel:+13856269688">📞 385-626-9688</a> · <a href="https://wa.me/13856269688?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20GD%20Men%C3%BAs" target="_blank" rel="noopener">WhatsApp</a> · <a href="#registro">Contacto</a> · <a href="#" id="abrirEntrar2">Entrar con mi código</a></div>
 </div></footer>
 
 <dialog id="dlgEntrar">
@@ -334,4 +342,7 @@ document.getElementById('form').onsubmit = async e => {
   }catch(x){ err.textContent = x.message; b.disabled = false; b.textContent = 'Quiero que me llamen'; }
 };
 </script>
+<a class="wa-flota" href="https://wa.me/13856269688?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20GD%20Men%C3%BAs" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.4 3.3c.2.2 2.3 3.5 5.6 4.9 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.4z"/></svg>
+  <span>¿Dudas? Escríbenos</span></a>
 </body></html>
