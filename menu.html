@@ -7,8 +7,9 @@
 
 <link rel="stylesheet" href="/estilo.css?v=e9feae28">
 <script src="/tema.js?v=131cc939"></script>
+<script src="/idioma.js?v=09f431ce"></script>
 <style>
-header{text-align:center;padding:26px 16px 10px}
+header{text-align:center;padding:48px 16px 10px}
 header h1{margin:0;font-size:34px}
 header .cinta{margin-top:8px;font-size:13px}
 .barra{position:sticky;top:0;background:var(--fondo);padding:10px 16px;z-index:5;border-bottom:1px solid #2a2019}
@@ -41,6 +42,8 @@ h2{font-family:Oswald,sans-serif;color:var(--crema);text-transform:uppercase;let
 .contacto a.bt{display:inline-flex;align-items:center;gap:6px;background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:20px;padding:7px 14px;text-decoration:none;font-weight:600;font-size:14px}
 .contacto a.bt.tel{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
 .contacto .dir{color:var(--texto)}
+#idioma{position:absolute;right:12px;top:12px;background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;padding:6px 12px;font-size:13px;cursor:pointer}
+.sms{width:100%;background:#2f7cf6;color:#fff;border:0;border-radius:14px;padding:15px;font:700 17px Inter,sans-serif;cursor:pointer;margin-top:8px}
 footer{text-align:center;color:#5d5246;font-size:12px;padding:20px}
 /* barra del pedido */
 #barraPedido{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0b0806ee;border-top:1px solid #2a2019;z-index:8;display:none}
@@ -66,13 +69,14 @@ dialog#dlgCarne{background:var(--tarjeta);color:var(--texto);border:1px solid va
 </style></head>
 <body>
 <a id="inicio" class="btn sec" href="./" style="display:none;position:absolute;left:12px;top:12px;text-decoration:none;padding:6px 12px;font-size:14px">← Inicio</a>
+<button id="idioma" type="button"></button>
 <header><h1 class="titulo" id="nombre">…</h1><div class="cinta" id="lema"></div><div class="contacto" id="contacto"></div></header>
 <div class="barra">
   <input id="buscar" placeholder="Buscar platillo…" autocomplete="off">
   <div class="cats" id="cats"></div>
 </div>
 <main id="lista"></main>
-<footer>Precios sujetos a cambio</footer>
+<footer id="pie">Precios sujetos a cambio</footer>
 <div id="barraPedido"><button id="verPedido"><span id="bpCant">Ver mi pedido</span><span id="bpTotal">$0.00</span></button></div>
 <dialog id="dlgPedido"></dialog>
 <dialog id="dlgCarne"></dialog>
@@ -90,10 +94,10 @@ function pintarContacto(c){
   const mapa = c.mapa || (c.direccion ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.direccion + ' ' + (c.ciudad || '')) : '');
   let h = '';
   if(tel || mapa) h += '<div class="botones">'
-    + (tel ? `<a class="bt tel" href="tel:+1${tel.slice(-10)}">📞 Llamar ${esc(telBonito)}</a>` : '')
-    + (mapa ? `<a class="bt" href="${esc(mapa)}" target="_blank" rel="noopener">📍 Cómo llegar</a>` : '') + '</div>';
+    + (tel ? `<a class="bt tel" href="tel:+1${tel.slice(-10)}">📞 ${T('Llamar')} ${esc(telBonito)}</a>` : '')
+    + (mapa ? `<a class="bt" href="${esc(mapa)}" target="_blank" rel="noopener">📍 ${T('Cómo llegar')}</a>` : '') + '</div>';
   if(c.direccion) h += `<div class="dir">${esc(c.direccion)}${c.ciudad ? ' · ' + esc(c.ciudad) : ''}</div>`;
-  if(Array.isArray(c.horario) && c.horario.length) h += `<div>🕐 ${c.horario.map(esc).join(' · ')}</div>`;
+  if(Array.isArray(c.horario) && c.horario.length) h += `<div>🕐 ${c.horario.map(x => esc(T(x))).join(' · ')}</div>`;
   document.getElementById('contacto').innerHTML = h;
 }
 
@@ -113,10 +117,10 @@ function lineas(){
   return Object.entries(pedido).map(([llave, c]) => {
     const [id, carne] = llave.split('|'), p = datos.platillos.find(x => x.id === id);
     if(!p || c <= 0) return null;
-    if(!carne) return carnesDe(id).length ? null : { llave, p, c, nombre: p.nombre, precio: p.precio };
+    if(!carne) return carnesDe(id).length ? null : { llave, p, c, nombre: p.nombre, ver: T(p.nombre), precio: p.precio };
     const m = carnesDe(id).find(x => x.nombre === carne);
     if(!m) return null;                                   // esa carne se apagó o ya no se ofrece
-    return { llave, p, c, nombre: `${p.nombre} de ${carne.toLowerCase()}`, precio: Math.round((p.precio + (Number(m.extras[id]) || 0)) * 100) / 100 };
+    return { llave, p, c, nombre: `${p.nombre} de ${carne.toLowerCase()}`, ver: idioma() === 'en' ? `${T(p.nombre)} – ${T(carne)}` : `${p.nombre} de ${carne.toLowerCase()}`, precio: Math.round((p.precio + (Number(m.extras[id]) || 0)) * 100) / 100 };
   }).filter(Boolean);
 }
 function enPedido(id){ return lineas().filter(l => l.p.id === id).reduce((a, l) => a + l.c, 0); }
@@ -127,7 +131,7 @@ function pintarBarra(){
   if(!datos || !datos.pedidos){ b.style.display = 'none'; return; }
   const t = totales();
   b.style.display = t.piezas ? 'block' : 'none';
-  document.getElementById('bpCant').textContent = `🛒 Ver mi pedido (${t.piezas})`;
+  document.getElementById('bpCant').textContent = `🛒 ${T('Ver mi pedido')} (${t.piezas})`;
   document.getElementById('bpTotal').textContent = dinero(t.total);
 }
 
@@ -135,39 +139,40 @@ async function cargar(){
   try{
     const r = await fetch('/api/menu/' + slug);
     datos = await r.json();
-    if(!r.ok){ document.getElementById('lista').innerHTML = '<div class="vacio">Este menú no existe.</div>'; return; }
-  }catch(e){ document.getElementById('lista').innerHTML = '<div class="vacio">Sin conexión. Intenta de nuevo.</div>'; return; }
+    if(!r.ok){ document.getElementById('lista').innerHTML = '<div class="vacio">' + T('Este menú no existe.') + '</div>'; return; }
+  }catch(e){ document.getElementById('lista').innerHTML = '<div class="vacio">' + T('Sin conexión. Intenta de nuevo.') + '</div>'; return; }
   aplicarTema(datos.tema);
+  datosListos = true;
   document.title = datos.nombre + ' · Menú';
   document.getElementById('nombre').textContent = datos.nombre;
   const lema = document.getElementById('lema');
-  lema.textContent = datos.lema; lema.style.display = datos.lema ? '' : 'none';
+  lema.textContent = T(datos.lema); lema.style.display = datos.lema ? '' : 'none';
   pintarContacto(datos.contacto || {});
-  if(!datos.activo){ document.getElementById('lista').innerHTML = '<div class="vacio">El menú no está disponible por el momento.</div>'; document.querySelector('.barra').style.display='none'; return; }
+  if(!datos.activo){ document.getElementById('lista').innerHTML = '<div class="vacio">' + T('El menú no está disponible por el momento.') + '</div>'; document.querySelector('.barra').style.display='none'; return; }
   document.body.classList.toggle('con-pedidos', !!datos.pedidos);
   // si algo del pedido guardado ya no está en el menú (se apagó), se quita
   const vivas = new Set(lineas().map(l => l.llave));
   Object.keys(pedido).forEach(k => { if(!vivas.has(k)) delete pedido[k]; }); guardarPedido();
   const cats = ['Todo', ...new Set(datos.platillos.map(p => p.categoria))];
-  document.getElementById('cats').innerHTML = cats.map(c => `<button class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  document.getElementById('cats').innerHTML = cats.map(c => `<button class="${c===cat?'on':''}" data-c="${esc(c)}">${esc(T(c))}</button>`).join('');
   pintar(); pintarBarra();
 }
 function pintar(){
   const q = document.getElementById('buscar').value.trim().toLowerCase();
-  const sel = datos.platillos.filter(p => (cat==='Todo'||p.categoria===cat) && (!q || (p.nombre+' '+p.descripcion).toLowerCase().includes(q)));
+  const sel = datos.platillos.filter(p => (cat==='Todo'||p.categoria===cat) && (!q || (p.nombre+' '+p.descripcion+' '+T(p.nombre)+' '+T(p.descripcion||'')).toLowerCase().includes(q)));
   const grupos = {};
   sel.forEach(p => (grupos[p.categoria] ||= []).push(p));
   const conPedidos = !!datos.pedidos;
-  const html = Object.entries(grupos).map(([c, ps]) => `<h2>${esc(c)}</h2>` + ps.map(p => { const conCarne = carnesDe(p.id).length > 0, n = conCarne ? enPedido(p.id) : (pedido[p.id] || 0); return `
+  const html = Object.entries(grupos).map(([c, ps]) => `<h2>${esc(T(c))}</h2>` + ps.map(p => { const conCarne = carnesDe(p.id).length > 0, n = conCarne ? enPedido(p.id) : (pedido[p.id] || 0); return `
     <div class="plato ${n ? 'lleva' : ''}">
       ${p.foto ? `<img loading="lazy" src="${esc(p.foto)}" alt="">` : `<div class="sin">★</div>`}
-      <div class="info"><div class="fila"><b>${esc(p.nombre)}</b><span class="precio">${dinero(p.precio)}</span></div>
-      ${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
-      ${conPedidos && conCarne ? `${n ? `<span class="encarro">🛒 ${n} en tu pedido</span>` : ''}<button class="agregar" data-elige="${esc(p.id)}">+ Agregar</button>`
-        : conPedidos ? (n ? `<div class="cant"><button data-menos="${esc(p.id)}" aria-label="Quitar uno">−</button><span>${n}</span><button class="mas" data-mas="${esc(p.id)}" aria-label="Agregar uno">+</button></div>`
-                        : `<button class="agregar" data-mas="${esc(p.id)}">+ Agregar</button>`) : ''}</div>
+      <div class="info"><div class="fila"><b>${esc(T(p.nombre))}</b><span class="precio">${dinero(p.precio)}</span></div>
+      ${p.descripcion ? `<p>${esc(T(p.descripcion))}</p>` : ''}
+      ${conPedidos && conCarne ? `${n ? `<span class="encarro">🛒 ${n} ${T('en tu pedido')}</span>` : ''}<button class="agregar" data-elige="${esc(p.id)}">${T('+ Agregar')}</button>`
+        : conPedidos ? (n ? `<div class="cant"><button data-menos="${esc(p.id)}" aria-label="${T('Quitar uno')}">−</button><span>${n}</span><button class="mas" data-mas="${esc(p.id)}" aria-label="${T('Agregar uno')}">+</button></div>`
+                        : `<button class="agregar" data-mas="${esc(p.id)}">${T('+ Agregar')}</button>`) : ''}</div>
     </div>`; }).join('')).join('');
-  document.getElementById('lista').innerHTML = html || '<div class="vacio">No encontramos ese platillo.</div>';
+  document.getElementById('lista').innerHTML = html || '<div class="vacio">' + T('No encontramos ese platillo.') + '</div>';
 }
 document.getElementById('lista').onclick = e => {
   const g = e.target.closest('[data-elige]'), m = e.target.closest('[data-mas]'), r = e.target.closest('[data-menos]');
@@ -178,15 +183,15 @@ document.getElementById('lista').onclick = e => {
 const dlgC = document.getElementById('dlgCarne');
 function elegirCarne(id){
   const p = datos.platillos.find(x => x.id === id), ms = carnesDe(id);
-  dlgC.innerHTML = `<h2 style="margin:0 0 4px;border:0">${esc(p.nombre)}</h2><div style="color:var(--tenue);margin-bottom:10px">¿De qué carne lo quieres?</div>
+  dlgC.innerHTML = `<h2 style="margin:0 0 4px;border:0">${esc(T(p.nombre))}</h2><div style="color:var(--tenue);margin-bottom:10px">${T('¿De qué carne lo quieres?')}</div>
     <div class="carnes">${ms.map(m => { const ex = Number(m.extras[id]) || 0; return `<button data-carne="${esc(m.nombre)}">
-      <b>${esc(m.nombre)}</b><span>${dinero(p.precio + ex)}${ex ? ` <small>(+${dinero(ex)})</small>` : ''}</span></button>`; }).join('')}</div>
-    <button class="btn sec" id="cCerrar" style="width:100%;margin-top:12px">Cancelar</button>`;
+      <b>${esc(T(m.nombre))}</b><span>${dinero(p.precio + ex)}${ex ? ` <small>(+${dinero(ex)})</small>` : ''}</span></button>`; }).join('')}</div>
+    <button class="btn sec" id="cCerrar" style="width:100%;margin-top:12px">${T('Cancelar')}</button>`;
   dlgC.showModal();
   dlgC.querySelector('#cCerrar').onclick = () => dlgC.close();
   dlgC.querySelectorAll('[data-carne]').forEach(b => b.onclick = () => {
     cambiar(id + '|' + b.dataset.carne, 1); dlgC.close();
-    const t = document.getElementById('bpCant'); t.textContent = `✓ ${p.nombre} de ${b.dataset.carne.toLowerCase()} agregado`;
+    const t = document.getElementById('bpCant'); t.textContent = idioma() === 'en' ? `✓ ${T(p.nombre)} – ${T(b.dataset.carne)} ${T('agregado')}` : `✓ ${p.nombre} de ${b.dataset.carne.toLowerCase()} agregado`;
     setTimeout(pintarBarra, 1600);
   });
 }
@@ -197,20 +202,22 @@ document.getElementById('buscar').oninput = pintar;
 const dlg = document.getElementById('dlgPedido');
 function abrirPedido(){
   const ls = lineas(), t = totales();
-  dlg.innerHTML = `<h2 style="margin:0 0 6px;border:0">Mi pedido</h2>
-    ${ls.map(l => `<div class="linea"><div class="n"><b>${esc(l.nombre)}</b><small>${dinero(l.precio)} c/u</small></div>
+  dlg.innerHTML = `<h2 style="margin:0 0 6px;border:0">${T('Mi pedido')}</h2>
+    ${ls.map(l => `<div class="linea"><div class="n"><b>${esc(l.ver)}</b><small>${dinero(l.precio)} ${T('c/u')}</small></div>
       <div class="cant" style="margin:0"><button data-menos="${esc(l.llave)}">−</button><span>${l.c}</span><button class="mas" data-mas="${esc(l.llave)}">+</button></div>
       <b style="min-width:70px;text-align:right">${dinero(l.c * l.precio)}</b></div>`).join('')}
-    <div class="total"><span>Total</span><span>${dinero(t.total)}</span></div>
-    <div style="color:var(--tenue);font-size:12px">Más impuestos, si aplican. <b>Pagas al recoger</b> (efectivo o tarjeta en la caja).</div>
-    <label class="lbl">Tu nombre</label><input id="pNom" value="${esc(cliente.nombre)}" autocomplete="given-name" placeholder="Para saber de quién es el pedido">
-    <label class="lbl">Tu correo electrónico (opcional)</label><input id="pCorreo" type="email" inputmode="email" autocomplete="email" value="${esc(cliente.correo)}" placeholder="tucorreo@ejemplo.com">
-    <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px;color:var(--tenue);cursor:pointer"><input type="checkbox" id="pEsp" ${cliente.especiales ? 'checked' : ''} style="width:auto;accent-color:#25d366"> Quiero recibir especiales y promociones por correo</label>
-    <div class="tipo">${['Para llevar', 'Para comer aquí'].map(o => `<label><input type="radio" name="tipo" value="${o}" ${cliente.tipo === o ? 'checked' : ''}>${o}</label>`).join('')}</div>
-    <label class="lbl">Nota (opcional)</label><input id="pNota" value="${esc(cliente.nota)}" placeholder="Ej. sin cebolla, salsa aparte">
+    <div class="total"><span>${T('Total')}</span><span>${dinero(t.total)}</span></div>
+    <div style="color:var(--tenue);font-size:12px">${T('Más impuestos, si aplican.')} <b>${T('Pagas al recoger')}</b> ${T('(efectivo o tarjeta en la caja).')}</div>
+    <label class="lbl">${T('Tu nombre')}</label><input id="pNom" value="${esc(cliente.nombre)}" autocomplete="given-name" placeholder="${T('Para saber de quién es el pedido')}">
+    <label class="lbl">${T('Tu correo electrónico (opcional)')}</label><input id="pCorreo" type="email" inputmode="email" autocomplete="email" value="${esc(cliente.correo)}" placeholder="${T('tucorreo@ejemplo.com')}">
+    <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px;color:var(--tenue);cursor:pointer"><input type="checkbox" id="pEsp" ${cliente.especiales ? 'checked' : ''} style="width:auto;accent-color:#25d366"> ${T('Quiero recibir especiales y promociones por correo')}</label>
+    <div class="tipo">${['Para llevar', 'Para comer aquí'].map(o => `<label><input type="radio" name="tipo" value="${o}" ${cliente.tipo === o ? 'checked' : ''}>${T(o)}</label>`).join('')}</div>
+    <label class="lbl">${T('Nota (opcional)')}</label><input id="pNota" value="${esc(cliente.nota)}" placeholder="${T('Ej. sin cebolla, salsa aparte')}">
     <div id="pErr" style="color:#ff8a7a;min-height:20px;margin-top:8px"></div>
-    <button class="wa" id="pEnviar">Enviar pedido por WhatsApp</button>
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" id="pSeguir" style="flex:1">Seguir viendo el menú</button><button class="btn sec" id="pVaciar" style="color:#ff8a7a">Vaciar</button></div>`;
+    <button class="wa" id="pEnviar">${T('Enviar pedido por WhatsApp')}</button>
+    <button class="sms" id="pTexto">💬 ${T('Enviar por mensaje de texto')}</button>
+    <div style="color:var(--tenue);font-size:12px;text-align:center;margin-top:6px">${T('Usa el que tengas. Los dos le llegan al restaurante.')}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" id="pSeguir" style="flex:1">${T('Seguir viendo el menú')}</button><button class="btn sec" id="pVaciar" style="color:#ff8a7a">${T('Vaciar')}</button></div>`;
   if(!dlg.open) dlg.showModal();
   const leer = () => { cliente.nombre = dlg.querySelector('#pNom').value.trim(); cliente.nota = dlg.querySelector('#pNota').value.trim();
                        cliente.correo = dlg.querySelector('#pCorreo').value.trim(); cliente.especiales = dlg.querySelector('#pEsp').checked;
@@ -219,25 +226,46 @@ function abrirPedido(){
     if(m || r){ leer(); cambiar((m || r).dataset[m ? 'mas' : 'menos'], m ? 1 : -1); if(!totales().piezas){ dlg.close(); return; } abrirPedido(); } };
   dlg.querySelector('#pSeguir').onclick = () => { leer(); dlg.close(); };
   dlg.querySelector('#pVaciar').onclick = () => { pedido = {}; guardarPedido(); dlg.close(); pintar(); pintarBarra(); };
-  dlg.querySelector('#pEnviar').onclick = async () => {
+  const enviar = async por => {
     leer();
     const err = dlg.querySelector('#pErr');
-    if(!cliente.nombre){ err.textContent = 'Escribe tu nombre para tu pedido.'; dlg.querySelector('#pNom').focus(); return; }
-    if(cliente.correo && !/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(cliente.correo)){ err.textContent = 'Ese correo no se ve bien. Revísalo o déjalo vacío.'; dlg.querySelector('#pCorreo').focus(); return; }
+    if(!cliente.nombre){ err.textContent = T('Escribe tu nombre para tu pedido.'); dlg.querySelector('#pNom').focus(); return; }
+    if(cliente.correo && !/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(cliente.correo)){ err.textContent = T('Ese correo no se ve bien. Revísalo o déjalo vacío.'); dlg.querySelector('#pCorreo').focus(); return; }
     // el correo se guarda para el negocio (para mandar especiales); si falla, el pedido sigue igual
     if(cliente.correo){ try{ await fetch('/api/cliente', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug, nombre: cliente.nombre, correo: cliente.correo, especiales: cliente.especiales }) }); }catch(e){} }
     const ls2 = lineas(), t2 = totales();
-    const texto = [`🧾 *Pedido — ${datos.nombre}*`, `👤 ${cliente.nombre}`, ...(cliente.correo ? [`✉️ ${cliente.correo}${cliente.especiales ? ' (quiere especiales)' : ''}`] : []), `📍 ${cliente.tipo}`, '',
+    const texto = [`🧾 *Pedido — ${datos.nombre}*`, `👤 ${cliente.nombre}`, ...(cliente.correo ? [`✉️ ${cliente.correo}${cliente.especiales ? ' (quiere especiales)' : ''}`] : []), `📍 ${cliente.tipo}`, ...(idioma() === 'en' ? ['🇺🇸 Cliente habla inglés'] : []), '',
       ...ls2.map(l => `• ${l.c} x ${l.nombre} — ${dinero(l.c * l.precio)}`), '',
       `*Total: ${dinero(t2.total)}* (más impuestos si aplican)`,
       ...(cliente.nota ? [`📝 ${cliente.nota}`] : []), '💵 Pago al recoger'].join('\n');
     // el pedido NO se borra aquí: si WhatsApp no abre, el cliente no pierde lo que escogió (lo vacía con "Vaciar")
     dlg.close();
-    location.href = `https://wa.me/${datos.whatsapp}?text=${encodeURIComponent(texto)}`;
+    if(por === 'texto'){
+      // mensaje de texto normal (SMS): sin los * de negritas de WhatsApp. "?&body=" sirve en iPhone y en Android.
+      const tel = String(datos.whatsapp || '').replace(/\D/g, '');
+      location.href = `sms:+${tel}?&body=${encodeURIComponent(texto.replace(/\*/g, ''))}`;
+    } else location.href = `https://wa.me/${datos.whatsapp}?text=${encodeURIComponent(texto)}`;
   };
+  dlg.querySelector('#pEnviar').onclick = () => enviar('whatsapp');
+  dlg.querySelector('#pTexto').onclick = () => enviar('texto');
 }
 document.getElementById('verPedido').onclick = abrirPedido;
+let datosListos = false;
+function textosFijos(){
+  document.getElementById('buscar').placeholder = T('Buscar platillo…');
+  document.getElementById('pie').textContent = T('Precios sujetos a cambio');
+  document.getElementById('idioma').textContent = idioma() === 'en' ? '🇲🇽 Español' : '🇺🇸 English';
+}
+document.getElementById('idioma').onclick = () => {
+  cambiarIdioma(); textosFijos();
+  if(!datosListos) return;
+  document.getElementById('lema').textContent = T(datos.lema);
+  pintarContacto(datos.contacto || {});
+  document.querySelectorAll('.cats button').forEach(b => b.textContent = T(b.dataset.c));
+  pintar(); pintarBarra();
+};
+textosFijos();
 cargar();
 </script>
 </body></html>
