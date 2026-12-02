@@ -34,6 +34,13 @@ h2{font-family:Oswald,sans-serif;color:var(--crema);text-transform:uppercase;let
 .cant span{min-width:22px;text-align:center;font-weight:700}
 .agregar{margin-top:8px;float:right;background:#25d366;color:#04230f;border:0;border-radius:18px;padding:7px 14px;font-weight:700;cursor:pointer}
 .vacio{text-align:center;color:var(--tenue);padding:60px 16px}
+/* contacto del negocio (telefono, direccion, horario) */
+.contacto{margin-top:12px;font-size:13px;color:var(--tenue);line-height:1.5}
+.contacto:empty{display:none}
+.contacto .botones{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.contacto a.bt{display:inline-flex;align-items:center;gap:6px;background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:20px;padding:7px 14px;text-decoration:none;font-weight:600;font-size:14px}
+.contacto a.bt.tel{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
+.contacto .dir{color:var(--texto)}
 footer{text-align:center;color:#5d5246;font-size:12px;padding:20px}
 /* barra del pedido */
 #barraPedido{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0b0806ee;border-top:1px solid #2a2019;z-index:8;display:none}
@@ -59,7 +66,7 @@ dialog#dlgCarne{background:var(--tarjeta);color:var(--texto);border:1px solid va
 </style></head>
 <body>
 <a id="inicio" class="btn sec" href="./" style="display:none;position:absolute;left:12px;top:12px;text-decoration:none;padding:6px 12px;font-size:14px">← Inicio</a>
-<header><h1 class="titulo" id="nombre">…</h1><div class="cinta" id="lema"></div></header>
+<header><h1 class="titulo" id="nombre">…</h1><div class="cinta" id="lema"></div><div class="contacto" id="contacto"></div></header>
 <div class="barra">
   <input id="buscar" placeholder="Buscar platillo…" autocomplete="off">
   <div class="cats" id="cats"></div>
@@ -76,6 +83,19 @@ if(new URLSearchParams(location.search).get('inicio')) document.getElementById('
 let datos = null, cat = 'Todo';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dinero = n => '$' + n.toFixed(2);
+// telefono, direccion y horario del negocio (sale sólo lo que tenga)
+function pintarContacto(c){
+  const tel = String(c.telefono || '').replace(/\D/g, '');
+  const telBonito = tel.length === 10 ? `(${tel.slice(0,3)}) ${tel.slice(3,6)}-${tel.slice(6)}` : (c.telefono || '');
+  const mapa = c.mapa || (c.direccion ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.direccion + ' ' + (c.ciudad || '')) : '');
+  let h = '';
+  if(tel || mapa) h += '<div class="botones">'
+    + (tel ? `<a class="bt tel" href="tel:+1${tel.slice(-10)}">📞 Llamar ${esc(telBonito)}</a>` : '')
+    + (mapa ? `<a class="bt" href="${esc(mapa)}" target="_blank" rel="noopener">📍 Cómo llegar</a>` : '') + '</div>';
+  if(c.direccion) h += `<div class="dir">${esc(c.direccion)}${c.ciudad ? ' · ' + esc(c.ciudad) : ''}</div>`;
+  if(Array.isArray(c.horario) && c.horario.length) h += `<div>🕐 ${c.horario.map(esc).join(' · ')}</div>`;
+  document.getElementById('contacto').innerHTML = h;
+}
 
 // ===== pedido (sólo si el negocio tiene pedidos por WhatsApp) =====
 const LLAVE = 'pedido-' + slug;
@@ -122,6 +142,7 @@ async function cargar(){
   document.getElementById('nombre').textContent = datos.nombre;
   const lema = document.getElementById('lema');
   lema.textContent = datos.lema; lema.style.display = datos.lema ? '' : 'none';
+  pintarContacto(datos.contacto || {});
   if(!datos.activo){ document.getElementById('lista').innerHTML = '<div class="vacio">El menú no está disponible por el momento.</div>'; document.querySelector('.barra').style.display='none'; return; }
   document.body.classList.toggle('con-pedidos', !!datos.pedidos);
   // si algo del pedido guardado ya no está en el menú (se apagó), se quita
