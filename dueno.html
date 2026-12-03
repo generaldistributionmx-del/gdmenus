@@ -99,7 +99,7 @@ function categorias(){ return [...new Set(neg.platillos.map(p => p.categoria))];
 function pintar(){
   app.innerHTML = `<div class="tope"><h1 class="titulo">${esc(neg.nombre)}</h1>
     <div class="acc"><a class="btn sec" href="./" style="text-decoration:none">← Inicio</a><button class="btn sec" id="salir">Salir</button></div></div>
-    <main><div class="pest">${[['qr','1. Mi QR'],['vermenu','2. Menú del cliente'],['teles','3. Las teles'],['apagar','4. Apagar productos'],['precios','5. Cambiar precios'],['carnes','6. Carnes'],['negocio','Mi negocio']].map(([k,t])=>`<button data-v="${k}" class="${vista===k?'on':''}">${t}</button>`).join('')}</div><div id="vista"></div></main>`;
+    <main><div class="pest">${[['qr','1. Mi QR'],['vermenu','2. Menú del cliente'],['teles','3. Las teles'],['apagar','4. Apagar productos'],['precios','5. Cambiar precios'],['negocio','Mi negocio']].map(([k,t])=>`<button data-v="${k}" class="${vista===k||(vista==='carnes'&&k==='negocio')?'on':''}">${t}</button>`).join('')}</div><div id="vista"></div></main>`;
   app.querySelector('.pest').onclick = e => { const b = e.target.closest('button'); if(!b) return; vista = b.dataset.v; pintar(); };
   document.getElementById('salir').onclick = async () => { if(cambios() && !await preguntar('Tienes cambios sin guardar. ¿Salir de todos modos?', 'Sí, salir')) return; sessionStorage.removeItem('tok-'+slug); token=''; neg=null; document.getElementById('barraGuardar').style.display='none'; inicio(); };
   ({apagar: vApagar, precios: vPrecios, carnes: vCarnes, vermenu: vVerMenu, teles: vTeles, negocio: vNegocio, qr: vQr})[vista]();
@@ -253,6 +253,12 @@ function vCarnes(){
 }
 function waBonito(w){ const d = String(w || '').replace(/\D/g, ''); const t = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
   return t.length === 10 ? `${t.slice(0,3)}-${t.slice(3,6)}-${t.slice(6)}` : (w || ''); }
+// "Carnes" está escondida dentro de "Mi negocio": cada vez que se pinta, lleva su botón para regresar
+{ const vCarnesBase = vCarnes;
+  vCarnes = function(){ vCarnesBase();
+    document.getElementById('vista').insertAdjacentHTML('afterbegin', '<button class="btn sec" id="volverNeg" style="margin-bottom:12px">← Regresar a Mi negocio</button>');
+    document.getElementById('volverNeg').onclick = () => { vista = 'negocio'; pintar(); }; }; }
+
 function vNegocio(){
   const v = document.getElementById('vista');
   v.innerHTML = `<div class="panel"><label>Nombre del negocio</label><input id="nNom" value="${esc(neg.nombre)}" maxlength="60">
@@ -271,12 +277,16 @@ function vNegocio(){
       <input readonly value="${esc(location.hostname === 'gdmenus.com' ? `gdmenus.com/${slug}/cocina` : `${location.origin}/cocina.html?n=${slug}`)}">
       <div style="color:var(--tenue);font-size:12px;margin-top:6px">Esto se guarda solo, al momento.</div></div>
     <div class="panel" id="misClientes"><b>Clientes para mandar especiales</b><div style="color:var(--tenue);font-size:13px;margin-top:4px">Cargando…</div></div>
+    <div class="panel"><b>Carnes de tacos y burritos</b> <span style="color:var(--tenue);font-size:12px">(sólo si vendes platillos donde el cliente escoge la carne)</span>
+      <div style="color:var(--tenue);font-size:13px;margin:4px 0 10px">Apaga una carne cuando se acabe o cóbrale extra (ej. lengua +$2).</div>
+      <button class="btn sec" id="irCarnes">🥩 Ver carnes</button></div>
     <div class="panel"><b>Cambiar mi PIN</b><div class="dos" style="margin-top:6px"><div><label>PIN actual</label><input id="pA" type="password" inputmode="numeric" maxlength="6"></div>
     <div><label>PIN nuevo (6 números)</label><input id="pN" type="password" inputmode="numeric" maxlength="6"></div></div>
     <button class="btn" id="pOk" style="margin-top:10px">Cambiar PIN</button></div>`;
   document.getElementById('nNom').oninput = e => { neg.nombre = e.target.value; cambios(); };
   document.getElementById('nLema').oninput = e => { neg.lema = e.target.value; cambios(); };
   cargarClientes();
+  document.getElementById('irCarnes').onclick = () => { vista = 'carnes'; pintar(); scrollTo(0, 0); };
   document.getElementById('nPed').onchange = e => { neg.pedidos = e.target.checked; cambios(); };
   document.getElementById('nWa').oninput = e => { neg.whatsapp = e.target.value; cambios(); };
   document.getElementById('nCoc').onchange = async e => {
