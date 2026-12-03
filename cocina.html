@@ -42,6 +42,11 @@ body{background:#111;min-height:100vh}
 .cab .num{font:700 40px Oswald,sans-serif;line-height:1}
 .cab .min{font:700 24px Oswald,sans-serif}
 .cab .min.tarde{color:#c62828}
+/* más de 5 min sin estar listo: rojo y parpadeando hasta que lo marquen LISTO */
+.orden.atrasado{border-color:#e01b1b;background:#ffe3e3;animation:rojo 1s ease-in-out infinite}
+.orden.atrasado .cab{background:#e01b1b;color:#fff;margin:-12px -12px 0;padding:8px 12px;border-radius:9px 9px 0 0;border-bottom:0}
+.orden.atrasado .cab .min{color:#fff}
+@keyframes rojo{50%{box-shadow:0 0 0 8px #e01b1bbb;border-color:#ff7b7b}}
 .quien{margin:6px 0 4px;font-size:16px;line-height:1.4}
 .quien b{font-size:19px}
 .quien a{color:#1b1410}
@@ -145,6 +150,36 @@ async function traer(){
   pintar();
 }
 const minutos = iso => Math.max(0, Math.floor((Date.now() + desfase - new Date(iso)) / 60000));
+// ===== reloj de cada orden: máximo 5 minutos =====
+const LIMITE = 5;   // minutos que puede durar una orden antes de marcarse ATRASADA
+let ultimaAlarma = 0;
+const segundos = iso => Math.max(0, Math.floor((Date.now() + desfase - new Date(iso)) / 1000));
+const cronometro = iso => { const s = segundos(iso); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const atrasado = p => (p.estado === 'nuevo' || p.estado === 'preparando') && segundos(p.creado) >= LIMITE * 60;
+const textoMin = p => (atrasado(p) ? '⏰ ' : '') + cronometro(p.creado);
+function alarma(){            // más grave y rápida que la campana: se distingue de un pedido nuevo
+  if(!audio) return;
+  ultimaAlarma = Date.now();
+  for(let i = 0; i < 6; i++){
+    const t = i * .18, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = i % 2 ? 620 : 980; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(.22, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .16);
+    o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .17);
+  }
+}
+// cada segundo: avanza los relojes y, si una orden se pasa de 5 min, la pone roja y suena la alarma (cada 15 s)
+setInterval(() => {
+  let cambio = false, hay = false;
+  pedidos.forEach(p => {
+    const el = document.querySelector(`.orden[data-o="${p.id}"]`);
+    const a = atrasado(p); if(a) hay = true;
+    if(!el) return;
+    if(el.classList.contains('atrasado') !== a) cambio = true;
+    const m = el.querySelector('.min'); if(m) m.textContent = textoMin(p);
+  });
+  if(cambio) pintar();
+  if(hay && Date.now() - ultimaAlarma > 15000) alarma();
+}, 1000);
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
 function pintar(){
   const tab = document.getElementById('tablero'); if(!tab) return;
@@ -160,8 +195,8 @@ function pintar(){
       : p.estado === 'preparando' ? `<button class="grande listo" data-id="${p.id}" data-a="listo">✔ LISTO</button>`
       : `<button class="grande entregar" data-id="${p.id}" data-a="entregado">Entregado</button>`;
     const atras = p.estado === 'preparando' ? 'nuevo' : p.estado === 'listo' ? 'preparando' : '';
-    return `<div class="orden ${p.estado}">
-      <div class="cab"><span class="num">#${p.num}</span><span class="min ${m >= 15 && p.estado !== 'listo' ? 'tarde' : ''}">${m} min</span></div>
+    return `<div class="orden ${p.estado}${atrasado(p) ? ' atrasado' : ''}" data-o="${p.id}">
+      <div class="cab"><span class="num">#${p.num}</span><span class="min">${textoMin(p)}</span></div>
       <div class="quien"><b>${esc(p.cliente)}</b> · ${hora(p.creado)}<br>
         <span class="chip ${p.tipo === 'Para comer aquí' ? 'aqui' : ''}">${p.tipo === 'Para comer aquí' ? '🍽 Comer aquí' : '🥡 Para llevar'}</span>${p.idioma === 'en' ? '<span class="chip en">🇺🇸 Habla inglés</span>' : ''}
         <a href="tel:+1${esc(p.telefono)}">📞 ${esc(telBonito(p.telefono))}</a></div>
