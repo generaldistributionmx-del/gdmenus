@@ -43,6 +43,17 @@ label{display:block;margin:10px 0 4px;color:var(--tenue);font-size:13px}
 .tele iframe{width:100%;height:100%;border:0;pointer-events:none}
 .pie-tele{display:flex;justify-content:space-between;color:var(--tenue);font-size:13px;margin-top:6px}
 .pie-tele a{color:var(--crema)}
+.tele,.mini img{cursor:zoom-in}
+/* visor a pantalla completa: toca una tele y pasa con ‹ › (o deslizando el dedo) */
+#visor{position:fixed;inset:0;background:#000;z-index:50;display:none;align-items:center;justify-content:center}
+#visor.ver{display:flex}
+#visor .marco{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));background:#000}
+#visor iframe,#visor img{width:100%;height:100%;border:0;object-fit:contain;pointer-events:none}
+#visor button{position:absolute;background:#000a;color:#fff;border:2px solid #fff6;border-radius:50%;width:64px;height:64px;font-size:34px;line-height:1;cursor:pointer;touch-action:manipulation}
+#visor .ant{left:14px;top:50%;transform:translateY(-50%)}
+#visor .sig{right:14px;top:50%;transform:translateY(-50%)}
+#visor .cerrar{right:14px;top:14px;width:52px;height:52px;font-size:26px}
+#visor .cual{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#000a;color:#fff;padding:6px 16px;border-radius:20px;font-weight:700}
 main{max-width:1100px}
 .carne.apagado{opacity:.5}
 .extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
@@ -308,10 +319,12 @@ function vTeles(){
         <label class="mini nueva">+ Agregar imagen<input type="file" accept="image/*" data-cambia="${imgs.length}" style="display:none"></label></div>` : ''}
     </div>
     <div class="panel" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      <div style="flex:1;min-width:200px;color:var(--tenue);font-size:13px">Así se ven tus teles ahorita. Cambian todas a la vez cada 20 segundos y cada una muestra una página distinta.</div>
+      <div style="flex:1;min-width:200px;color:var(--tenue);font-size:13px">Así se ven tus teles ahorita. Cambian todas a la vez cada 20 segundos y cada una muestra una página distinta. <b style="color:var(--crema)">👆 Toca una tele para verla en pantalla completa</b> y pasa a la siguiente con › .</div>
       <label style="margin:0;display:flex;gap:8px;align-items:center;color:var(--texto)">Teles: <select id="nTeles" style="width:auto">${[1,2,3,4,5,6].map(k=>`<option ${k===n?'selected':''}>${k}</option>`).join('')}</select></label></div>
     <div class="teles">${Array.from({length:n},(_,i)=>`<div><div class="tele"><iframe src="tv.html?n=${slug}&tv=${i+1}" title="Tele ${i+1}" scrolling="no"></iframe></div>
       <div class="pie-tele">Tele ${i+1} <a href="tv.html?n=${slug}&tv=${i+1}" target="_blank">Abrir en grande ↗</a></div></div>`).join('')}</div>`;
+  v.querySelectorAll('.tele').forEach((t, i) => t.onclick = () => verGrande(Array.from({length:n}, (_, k) => ({ tele: `tv.html?n=${slug}&tv=${k+1}`, nombre: `Tele ${k+1}` })), i));
+  v.querySelectorAll('.mini img').forEach((im, i) => im.onclick = () => verGrande(imgs.map((s, k) => ({ img: s, nombre: `Imagen ${k+1}` })), i));
   document.getElementById('nTeles').onchange = e => { try{ localStorage.setItem('teles-' + slug, e.target.value); }catch(_){} vTeles(); };
   v.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { neg.tv_modo = b.dataset.modo; vTeles(); });
   v.querySelectorAll('[data-quita]').forEach(a => a.onclick = async e => { e.preventDefault(); if(!await preguntar('¿Quitar esta imagen de las teles?', 'Sí, quitar')) return; neg.tv_imagenes.splice(+a.dataset.quita, 1); vTeles(); });
@@ -323,6 +336,35 @@ function vTeles(){
       neg.tv_imagenes = neg.tv_imagenes || []; neg.tv_imagenes[+x.dataset.cambia] = r.d.foto; vTeles(); aviso('Lista. Dale a Guardar cambios.');
     }catch(err){ aviso(err.message); }
   });
+}
+
+// ===== visor a pantalla completa (para enseñarle las teles al cliente una por una) =====
+function verGrande(lista, i){
+  let vis = document.getElementById('visor');
+  if(!vis){
+    vis = document.createElement('div'); vis.id = 'visor';
+    vis.innerHTML = '<div class="marco"></div><button class="ant" aria-label="Anterior">‹</button><button class="sig" aria-label="Siguiente">›</button><button class="cerrar" aria-label="Cerrar">✕</button><div class="cual"></div>';
+    document.body.appendChild(vis);
+  }
+  const marco = vis.querySelector('.marco');
+  const ir = k => {
+    i = (k + lista.length) % lista.length; const x = lista[i];
+    marco.innerHTML = x.tele ? `<iframe src="${esc(x.tele)}" scrolling="no" title="${esc(x.nombre)}"></iframe>` : `<img src="${esc(x.img)}" alt="">`;
+    vis.querySelector('.cual').textContent = `${x.nombre} de ${lista.length}`;
+  };
+  const cerrar = () => { vis.classList.remove('ver'); marco.innerHTML = ''; document.removeEventListener('keydown', teclas);
+    if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  const teclas = e => { if(e.key === 'ArrowRight') ir(i + 1); else if(e.key === 'ArrowLeft') ir(i - 1); else if(e.key === 'Escape') cerrar(); };
+  vis.querySelector('.ant').onclick = () => ir(i - 1);
+  vis.querySelector('.sig').onclick = () => ir(i + 1);
+  vis.querySelector('.cerrar').onclick = cerrar;
+  let x0 = null;   // deslizar el dedo a los lados = siguiente / anterior
+  vis.ontouchstart = e => x0 = e.touches[0].clientX;
+  vis.ontouchend = e => { if(x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(d) > 50) ir(d < 0 ? i + 1 : i - 1); };
+  document.addEventListener('keydown', teclas);
+  document.onfullscreenchange = () => { if(!document.fullscreenElement && vis.classList.contains('ver') && vis.dataset.fs) { delete vis.dataset.fs; cerrar(); } };
+  vis.classList.add('ver'); ir(i);
+  if(vis.requestFullscreen) vis.requestFullscreen().then(() => vis.dataset.fs = 1).catch(() => {});
 }
 
 async function vQr(){
