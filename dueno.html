@@ -371,14 +371,23 @@ async function vQr(){
   const v = document.getElementById('vista');
   const r = await api('/api/ip'); const base = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? `http://${r.d.ip}:${r.d.puerto}` : location.origin;
   const urlMenu = `${base}/${slug}`;
+  const urlCorta = base === location.origin && !/localhost|127\.0\.0\.1/.test(base) ? `${base}/${slug}` : urlMenu;   // gdmenus.com/asadero
+  const mensaje = `🍽️ ${neg.nombre} — mira el menú y haz tu pedido aquí / see our menu & order here:\n${urlCorta}`;
   v.innerHTML = `<div class="panel" id="hoja-qr" style="text-align:center"><h2 class="titulo" style="margin:0 0 4px">${esc(neg.nombre)}</h2><div style="margin-bottom:12px">Escanea para ver el menú</div>
     <div id="qr"></div><div style="font-size:12px;color:var(--tenue);margin-top:8px;word-break:break-all">${esc(urlMenu)}</div></div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px"><button class="btn" onclick="print()">Imprimir QR</button><button class="btn sec" id="compartir">Compartir link del menú</button></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px"><button class="btn" onclick="print()">Imprimir QR</button>
+      <a class="btn" id="porWa" target="_blank" rel="noopener" style="background:#25d366;color:#fff;text-decoration:none">📲 Mandar por WhatsApp</a>
+      <button class="btn sec" id="copiar">📋 Copiar enlace</button><button class="btn sec" id="compartir">Compartir…</button></div>
+    <div style="text-align:center;color:var(--tenue);font-size:13px;margin:-8px 0 16px">El enlace para tus clientes: <b style="color:var(--crema)">${esc(urlCorta)}</b> — con "Mandar por WhatsApp" escoges a quién (uno o varios contactos o grupos).</div>
     <div class="panel"><b>Direcciones para poner en cada tele</b><div style="color:var(--tenue);font-size:13px;margin:6px 0 10px">Abre una dirección en cada tele. Todas cambian a la vez cada 20 segundos y muestran páginas distintas.</div>
     ${[1,2,3,4].map(n=>`<div style="margin:4px 0"><a href="tv.html?n=${slug}&tv=${n}" target="_blank" style="color:var(--crema)">${esc(base)}/${slug}${n}</a></div>`).join('')}</div>`;
+  document.getElementById('porWa').href = 'https://wa.me/?text=' + encodeURIComponent(mensaje);
+  document.getElementById('copiar').onclick = async () => {
+    try{ await navigator.clipboard.writeText(urlCorta); aviso('Enlace copiado: ' + urlCorta); }catch(e){ mostrarLink('Copia el enlace:', urlCorta); }
+  };
   document.getElementById('compartir').onclick = async () => {
-    if(navigator.share) try{ await navigator.share({ title: neg.nombre + ' · Menú', url: urlMenu }); return; }catch(e){}
-    try{ await navigator.clipboard.writeText(urlMenu); aviso('Link copiado'); }catch(e){ mostrarLink('Copia el link:', urlMenu); }
+    if(navigator.share) try{ await navigator.share({ title: neg.nombre + ' · Menú', text: mensaje.split('\n')[0], url: urlCorta }); return; }catch(e){}
+    try{ await navigator.clipboard.writeText(urlCorta); aviso('Enlace copiado'); }catch(e){ mostrarLink('Copia el enlace:', urlCorta); }
   };
   if(window.QRCode) new QRCode(document.getElementById('qr'), { text: urlMenu, width: 220, height: 220 });
   else document.getElementById('qr').textContent = 'No se pudo cargar el generador de QR (sin internet).';
