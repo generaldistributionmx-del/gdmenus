@@ -7,6 +7,18 @@
 
 <link rel="stylesheet" href="/estilo.css?v=e9feae28">
 <script src="/pin.js?v=2bfef6d9"></script>
+<script>
+// ícono del negocio para "Agregar a pantalla principal" (si existe fotos/<código>/icono-*.png y cocina.webmanifest)
+(function(){
+  const s = (new URLSearchParams(location.search).get('n') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if(!s) return;
+  const img = new Image();
+  img.onload = () => [['icon', 'icono-192.png', '192x192'], ['icon', 'icono-512.png', '512x512'], ['apple-touch-icon', 'icono-180.png', '180x180'], ['manifest', 'cocina.webmanifest']]
+    .forEach(([rel, f, sz]) => { const l = document.createElement('link'); l.rel = rel; l.href = `/fotos/${s}/${f}`; if(sz) l.sizes = sz; document.head.appendChild(l); });
+  img.src = `/fotos/${s}/icono-192.png`;
+})();
+</script>
+<meta name="theme-color" content="#1d1611">
 <style>
 /* Pantalla de cocina: tablet o pantalla touch. Letra grande, botones grandes, se ve de lejos. */
 body{background:#111;min-height:100vh}

@@ -1,0 +1,22 @@
+{
+ "name": "Cocina Asadero GD",
+ "short_name": "Cocina",
+ "start_url": "/cocina.html?n=a",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "landscape",
+ "background_color": "#111111",
+ "theme_color": "#1d1611",
+ "icons": [
+  {
+   "src": "/fotos/a/icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/fotos/a/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
