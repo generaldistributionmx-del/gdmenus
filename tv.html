@@ -40,8 +40,9 @@ let datos = null, paginas = [], ultima = -1, ver = -1;
 // por eso se toma lo más chico entre la ventana, la parte visible (visualViewport) y la pantalla física.
 function escalar(){
   const vv = window.visualViewport, l = document.getElementById('lienzo');
-  const W = Math.min(innerWidth, vv ? vv.width : innerWidth, screen.width || innerWidth, document.documentElement.clientWidth || innerWidth);
-  const H = Math.min(innerHeight, vv ? vv.height : innerHeight, screen.height || innerHeight, document.documentElement.clientHeight || innerHeight);
+  // (screen.width NO: en TV Bro da menos que la pantalla real y el menú quedaba chico, pegado arriba a la izquierda)
+  const W = Math.min(innerWidth, vv ? vv.width : innerWidth, document.documentElement.clientWidth || innerWidth);
+  const H = Math.min(innerHeight, vv ? vv.height : innerHeight, document.documentElement.clientHeight || innerHeight);
   const s = Math.min(W/1920, H/1080), x = (vv ? vv.offsetLeft : 0) + (W-1920*s)/2, y = (vv ? vv.offsetTop : 0) + (H-1080*s)/2;
   l.style.transform = `translate(${x}px,${y}px) scale(${s})`;
   const d = document.getElementById('diag');
