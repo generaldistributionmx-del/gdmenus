@@ -92,12 +92,26 @@ function pintar(i){
     <div class="rejilla">${pg.map(p => `<div class="p"><div class="cinta nom">★ ${esc(p.nombre)} ★</div>
       ${p.foto?`<img src="${esc(p.foto)}" alt="">`:'<div class="sin">★</div>'}<div class="precio">$${p.precio.toFixed(2)}</div></div>`).join('')}</div>`;
 }
-function indiceActual(){ return (Math.floor(Date.now()/1000/SEG) + tv - 1) % paginas.length; }
+// Reloj común para las 4 teles: el reloj de cada tele anda 1-2 s adelantado o atrasado y por eso no cambiaban parejo.
+// Se usa la hora del servidor (encabezado Date): cada muestra acota el desfase; 20 muestras lo dejan en décimas de segundo.
+let desfase = 0;
+(function(){ let lo = -Infinity, hi = Infinity, k = 0;
+  const muestra = () => { const t0 = Date.now();
+    return fetch(location.pathname + '?h=' + t0, {method:'HEAD', cache:'no-store'}).then(r => {
+      const t1 = Date.now(), d = Date.parse(r.headers.get('date') || '');
+      if(isNaN(d)) return;
+      let a = Math.max(lo, d - t1), b = Math.min(hi, d + 1000 - t0);
+      if(a > b){ a = d - t1; b = d + 1000 - t0; }   // el reloj de la tele brincó: empezar de nuevo
+      lo = a; hi = b; desfase = (lo + hi) / 2; }).catch(() => {}); };
+  const otra = () => { muestra(); if(++k < 20) setTimeout(otra, 1000 + Math.random() * 500); };
+  otra(); setInterval(() => { lo = -Infinity; hi = Infinity; k = 0; otra(); }, 3600000); })();
+const ahora = () => Date.now() + desfase;
+function indiceActual(){ return (Math.floor(ahora()/1000/SEG) + tv - 1) % paginas.length; }
 function tic(){
   if(!datos) return;
   const i = indiceActual();
   if(i !== ultima){ ultima = i; const l = document.getElementById('lienzo'); l.style.opacity = 0; setTimeout(() => { pintar(i); l.style.opacity = 1; }, 800); }
-  if(q.get('debug')) { const d = document.getElementById('dbg'); d.style.display='block'; d.textContent = `TV ${tv} · pág ${i+1}/${paginas.length} · v${ver}`; }
+  if(q.get('debug')) { const d = document.getElementById('dbg'); d.style.display='block'; d.textContent = `TV ${tv} · pág ${i+1}/${paginas.length} · v${ver} · desfase ${Math.round(desfase)} ms`; }
 }
 async function cargar(){
   try{
@@ -107,7 +121,7 @@ async function cargar(){
     datos = d; ver = d.version; aplicarTema(d.tema); armarPaginas(); ultima = -1; tic();
   }catch(e){}
 }
-cargar(); setInterval(tic, 1000); setInterval(cargar, 30000);
+cargar(); setInterval(tic, 100); setInterval(cargar, 30000);  // cada 0.1 s: cambia justo en el segundo, no hasta 1 s tarde
 </script>
 <!-- No dejar que la tele se duerma ni ponga su protector de pantalla (con comerciales) mientras enseña el menú -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/nosleep/0.12.0/NoSleep.min.js"></script>
