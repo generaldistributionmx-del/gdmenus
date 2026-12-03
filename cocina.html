@@ -43,10 +43,21 @@ body{background:#111;min-height:100vh}
 .cab .min{font:700 24px Oswald,sans-serif}
 .cab .min.tarde{color:#c62828}
 /* más de 5 min sin estar listo: rojo y parpadeando hasta que lo marquen LISTO */
-.orden.atrasado{border-color:#e01b1b;background:#ffe3e3;animation:rojo 1s ease-in-out infinite}
-.orden.atrasado .cab{background:#e01b1b;color:#fff;margin:-12px -12px 0;padding:8px 12px;border-radius:9px 9px 0 0;border-bottom:0}
+/* toda la tarjeta FLASHEA rojo sólido / blanco, con letrero ✖ ATRASADO y el botón en rojo */
+.orden.atrasado{border:6px solid #ff0000;animation:flash .7s steps(1) infinite}
+.orden.atrasado .cab{background:#b00000;color:#fff;margin:-12px -12px 0;padding:8px 12px;border-radius:7px 7px 0 0;border-bottom:0}
 .orden.atrasado .cab .min{color:#fff}
-@keyframes rojo{50%{box-shadow:0 0 0 8px #e01b1bbb;border-color:#ff7b7b}}
+.orden.atrasado .quien a,.orden.atrasado .total{color:inherit}
+.orden.atrasado li b{color:inherit}
+.letrero{display:none}
+.orden.atrasado .letrero{display:block;margin:8px -12px 0;padding:8px;background:#000;color:#ff2020;text-align:center;font:700 30px Oswald,sans-serif;letter-spacing:2px;animation:flash2 .7s steps(1) infinite}
+.orden.atrasado .grande{background:#d00000!important;border:4px solid #fff;font-size:28px;animation:latido .7s ease-in-out infinite}
+@keyframes flash{0%{background:#ff0000;color:#fff;box-shadow:0 0 30px 10px #ff0000cc}50%{background:#fff;color:#1b1410;box-shadow:none}}
+@keyframes flash2{0%{color:#ff2020}50%{color:#fff}}
+@keyframes latido{50%{transform:scale(1.04)}}
+/* franja arriba de toda la pantalla cuando hay atrasados */
+#barraAtraso{display:none;margin:10px 14px 0;padding:12px;border-radius:10px;text-align:center;font:700 26px Oswald,sans-serif;letter-spacing:1px;color:#fff;animation:flash .7s steps(1) infinite}
+#barraAtraso.ver{display:block}
 .quien{margin:6px 0 4px;font-size:16px;line-height:1.4}
 .quien b{font-size:19px}
 .quien a{color:#1b1410}
@@ -98,6 +109,7 @@ function arrancar(){
     <div class="arriba"><h1 id="nombre">${esc(nombre || 'Cocina')}</h1><span class="que">Cocina</span>
       <span class="reloj" id="reloj"></span><button id="sonido">🔔</button></div>
     <div class="alerta mal" id="alerta"></div>
+    <div id="barraAtraso"></div>
     <div class="filtros"><button data-f="cocina" class="on" id="fCocina">En cocina</button><button data-f="listo" id="fListo">Listos</button></div>
     <div class="tablero" id="tablero"><div class="vacio">Cargando…</div></div>`;
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
@@ -160,14 +172,14 @@ const textoMin = p => (atrasado(p) ? '⏰ ' : '') + cronometro(p.creado);
 function alarma(){            // más grave y rápida que la campana: se distingue de un pedido nuevo
   if(!audio) return;
   ultimaAlarma = Date.now();
-  for(let i = 0; i < 6; i++){
+  for(let i = 0; i < 10; i++){
     const t = i * .18, o = audio.createOscillator(), g = audio.createGain();
     o.type = 'square'; o.frequency.value = i % 2 ? 620 : 980; o.connect(g); g.connect(audio.destination);
-    g.gain.setValueAtTime(.22, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .16);
+    g.gain.setValueAtTime(.5, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .16);
     o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .17);
   }
 }
-// cada segundo: avanza los relojes y, si una orden se pasa de 5 min, la pone roja y suena la alarma (cada 15 s)
+// cada segundo: avanza los relojes y, si una orden se pasa de 5 min, la pone roja y suena la alarma (cada 10 s)
 setInterval(() => {
   let cambio = false, hay = false;
   pedidos.forEach(p => {
@@ -178,7 +190,10 @@ setInterval(() => {
     const m = el.querySelector('.min'); if(m) m.textContent = textoMin(p);
   });
   if(cambio) pintar();
-  if(hay && Date.now() - ultimaAlarma > 15000) alarma();
+  const tarde = pedidos.filter(atrasado).map(p => '#' + p.num), b = document.getElementById('barraAtraso');
+  if(b){ b.classList.toggle('ver', tarde.length > 0);
+    b.textContent = tarde.length === 1 ? `⚠ ORDEN ${tarde[0]} ATRASADA — más de ${LIMITE} min ⚠` : `⚠ ${tarde.length} ÓRDENES ATRASADAS: ${tarde.join(', ')} ⚠`; }
+  if(hay && Date.now() - ultimaAlarma > 10000) alarma();
 }, 1000);
 const hora = iso => new Date(iso).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
 function pintar(){
@@ -197,6 +212,7 @@ function pintar(){
     const atras = p.estado === 'preparando' ? 'nuevo' : p.estado === 'listo' ? 'preparando' : '';
     return `<div class="orden ${p.estado}${atrasado(p) ? ' atrasado' : ''}" data-o="${p.id}">
       <div class="cab"><span class="num">#${p.num}</span><span class="min">${textoMin(p)}</span></div>
+      <div class="letrero">✖ ATRASADO ✖</div>
       <div class="quien"><b>${esc(p.cliente)}</b> · ${hora(p.creado)}<br>
         <span class="chip ${p.tipo === 'Para comer aquí' ? 'aqui' : ''}">${p.tipo === 'Para comer aquí' ? '🍽 Comer aquí' : '🥡 Para llevar'}</span>${p.idioma === 'en' ? '<span class="chip en">🇺🇸 Habla inglés</span>' : ''}
         <a href="tel:+1${esc(p.telefono)}">📞 ${esc(telBonito(p.telefono))}</a></div>
