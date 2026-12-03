@@ -7,7 +7,7 @@
 
 <link rel="stylesheet" href="/estilo.css?v=e9feae28">
 <script src="/tema.js?v=131cc939"></script>
-<script src="/idioma.js?v=956a6b7f"></script>
+<script src="/idioma.js?v=f813cb28"></script>
 <style>
 header{text-align:center;padding:48px 16px 10px}
 header h1{margin:0;font-size:34px}
@@ -222,8 +222,9 @@ function abrirPedido(){
     <label class="lbl">${T('Nota (opcional)')}</label><input id="pNota" value="${esc(cliente.nota)}" placeholder="${T('Ej. sin cebolla, salsa aparte')}">
     <div id="pErr" style="color:#ff8a7a;min-height:20px;margin-top:8px"></div>
     ${datos.cocina ? `<button class="wa" id="pCocina">✅ ${T('Enviar pedido')}</button>` : ''}
-    <div id="pRespaldo" style="${datos.cocina ? 'display:none' : ''}">${datos.whatsapp ? `
-    ${datos.cocina ? `<div style="color:var(--tenue);font-size:13px;margin-top:8px">${T('Mándalo por WhatsApp o mensaje de texto:')}</div>` : ''}
+    ${datos.cocina ? (() => { const t = String((datos.contacto || {}).telefono || '').replace(/\D/g, '').slice(-10);
+      return t ? `<div id="pRespaldo" style="display:none"><a class="sms" style="display:block;text-align:center;text-decoration:none" href="tel:+1${t}">📞 ${T('Llamar al restaurante')}</a></div>` : ''; })() : ''}
+    <div style="${datos.cocina ? 'display:none' : ''}">${datos.whatsapp && !datos.cocina ? `
     <button class="wa" id="pEnviar">${T('Enviar pedido por WhatsApp')}</button>
     <button class="sms" id="pTexto">💬 ${T('Enviar por mensaje de texto')}</button>
     <div style="color:var(--tenue);font-size:12px;text-align:center;margin-top:6px">${T('Usa el que tengas. Los dos le llegan al restaurante.')}</div>` : ''}</div>

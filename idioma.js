@@ -54,7 +54,7 @@
     'Enviando…': 'Sending…',
     'Escribe tu teléfono de 10 números.': 'Please enter your 10-digit phone number.',
     'No se pudo mandar el pedido.': "Your order couldn't be sent.",
-    'Mándalo por WhatsApp o mensaje de texto:': 'Send it by WhatsApp or text instead:',
+    'Llamar al restaurante': 'Call the restaurant',
     '¡Pedido recibido!': 'Order received!',
     'Tu número de pedido': 'Your order number',
     'Tu pedido': 'Your order',
