@@ -49,6 +49,11 @@ function escalar(){
 }
 addEventListener('resize', escalar); if(window.visualViewport){ visualViewport.addEventListener('resize', escalar); visualViewport.addEventListener('scroll', escalar); }
 escalar(); setInterval(escalar, 5000);
+// Si publicamos una versión nueva de esta página, la tele se recarga sola (revisa cada 3 min).
+(function(){ let mio = null;
+  const leer = () => fetch(location.pathname + '?r=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.text() : null).catch(() => null);
+  leer().then(t => { mio = t; });
+  setInterval(() => leer().then(t => { if(t && mio && t !== mio) location.reload(); }), 180000); })();
 // Letrerito de diagnóstico los primeros 60 s (o siempre con ?debug=1), para ver en una foto qué medidas da la tele.
 (function(){ const d = document.createElement('div'); d.id = 'diag';
   d.style.cssText = 'position:fixed;right:6px;bottom:4px;z-index:99;font:12px monospace;color:#888;background:#000a;padding:2px 6px;border-radius:4px';
