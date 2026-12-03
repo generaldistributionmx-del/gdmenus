@@ -3,7 +3,7 @@
 <script>
 (function(){
   var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase(), m;
-  if((m = /^([a-z0-9-]*[a-z-])\/(dueno|qr|teles)$/.exec(p))) return location.replace('/' + (m[2] === 'dueno' ? 'dueno' : m[2]) + '.html?n=' + m[1]);
+  if((m = /^([a-z0-9-]*[a-z-])\/(dueno|qr|teles|cocina)$/.exec(p))) return location.replace('/' + (m[2] === 'dueno' ? 'dueno' : m[2]) + '.html?n=' + m[1]);
   if((m = /^([a-z0-9-]*[a-z-])([1-9])$/.exec(p))) return location.replace('/tv.html?n=' + m[1] + '&tv=' + m[2]);
   if((m = /^([a-z0-9-]*[a-z-])$/.exec(p))) return location.replace('/menu.html?n=' + m[1]);
   document.addEventListener('DOMContentLoaded', function(){ document.body.textContent = 'No encontramos esa página.'; });

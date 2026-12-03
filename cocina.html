@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cocina</title>
+<script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
+<script src="/nube.js?v=f389e247"></script>
+
+<link rel="stylesheet" href="/estilo.css?v=e9feae28">
+<script src="/pin.js?v=2bfef6d9"></script>
+<style>
+/* Pantalla de cocina: tablet o pantalla touch. Letra grande, botones grandes, se ve de lejos. */
+body{background:#111;min-height:100vh}
+.arriba{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#1d1611;border-bottom:2px solid var(--rojo);position:sticky;top:0;z-index:5}
+.arriba h1{margin:0;font:400 24px Rye,serif;color:var(--crema);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arriba .que{font:700 16px Oswald,sans-serif;letter-spacing:2px;color:var(--precio);text-transform:uppercase}
+.arriba .reloj{margin-left:auto;font:700 26px Oswald,sans-serif;color:var(--crema)}
+.arriba button{background:#2a2019;color:var(--texto);border:1px solid var(--borde);border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.filtros{display:flex;gap:8px;padding:10px 14px 0}
+.filtros button{background:#2a2019;color:var(--tenue);border:1px solid var(--borde);border-radius:10px;padding:12px 18px;font:700 17px Inter,sans-serif;cursor:pointer}
+.filtros button.on{background:var(--rojo);color:var(--crema);border-color:var(--rojo)}
+.alerta{margin:10px 14px 0;padding:12px 14px;border-radius:10px;font-weight:700;display:none}
+.alerta.mal{background:#c0392b;color:#fff}
+.tablero{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:12px 14px 30px;align-items:start}
+.orden{background:#fffaf0;color:#1b1410;border-radius:14px;padding:12px;display:flex;flex-direction:column;border:4px solid #ccc}
+.orden.nuevo{border-color:#f07a1f;animation:parpadeo 1.2s ease-in-out 4}
+.orden.preparando{border-color:#f4c20d;background:#fff6d6}
+.orden.listo{border-color:#2e9d4f;background:#eefaf0}
+@keyframes parpadeo{50%{box-shadow:0 0 0 6px #f07a1f88}}
+.cab{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0002;padding-bottom:6px}
+.cab .num{font:700 40px Oswald,sans-serif;line-height:1}
+.cab .min{font:700 24px Oswald,sans-serif}
+.cab .min.tarde{color:#c62828}
+.quien{margin:6px 0 4px;font-size:16px;line-height:1.4}
+.quien b{font-size:19px}
+.quien a{color:#1b1410}
+.chip{display:inline-block;border-radius:6px;padding:1px 8px;font-size:14px;font-weight:700;background:#1b1410;color:#fff;margin-right:4px}
+.chip.aqui{background:#8e1b14}.chip.en{background:#2f7cf6}
+.orden ul{list-style:none;margin:6px 0;padding:0}
+.orden li{font-size:21px;padding:6px 0;border-bottom:1px dashed #0003;line-height:1.25}
+.orden li b{color:#c4410f;margin-right:6px}
+.nota{background:#ffe066;border-radius:8px;padding:6px 10px;font-size:18px;font-weight:700;margin:6px 0}
+.total{color:#0008;font-size:14px;margin-top:2px}
+.grande{margin-top:10px;min-height:66px;border:0;border-radius:12px;font:700 24px Inter,sans-serif;cursor:pointer;touch-action:manipulation;color:#fff}
+.grande.empezar{background:#f07a1f}.grande.listo{background:#2e9d4f}.grande.entregar{background:#555}
+.chicos{display:flex;justify-content:space-between;margin-top:8px}
+.chicos button{background:none;border:0;color:#0009;text-decoration:underline;font-size:14px;cursor:pointer;padding:6px}
+.vacio{grid-column:1/-1;text-align:center;color:var(--tenue);font-size:24px;padding:80px 10px}
+#empezar{position:fixed;inset:0;background:#000e;z-index:20;display:none;place-items:center;text-align:center;color:var(--crema);cursor:pointer}
+#empezar div{font:700 34px Oswald,sans-serif;padding:20px}
+#empezar small{display:block;font:400 18px Inter,sans-serif;color:var(--tenue);margin-top:10px}
+</style></head>
+<body>
+<div id="app"></div>
+<div id="empezar"><div>👆 Toca la pantalla para empezar<small>Así suena la campana cuando llega un pedido y la pantalla no se apaga.</small></div></div>
+<script>
+const slug = (new URLSearchParams(location.search).get('n') || '').toLowerCase();
+const LLAVE = 'cocina-' + slug;
+let token = ''; try{ token = localStorage.getItem(LLAVE) || ''; }catch(e){}
+let pedidos = [], filtro = 'cocina', desfase = 0, vistos = null, nombre = '', prendida = true, audio = null, ultimaCampana = 0, sinRed = 0, timer = null;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dinero = n => '$' + Number(n || 0).toFixed(2);
+const telBonito = t => t.length === 10 ? `(${t.slice(0,3)}) ${t.slice(3,6)}-${t.slice(6)}` : t;
+
+// ===== entrar (una sola vez en esta tablet, con el PIN del dueño) =====
+function pedirPin(){
+  clearInterval(timer);
+  document.getElementById('empezar').style.display = 'none';
+  const app = document.getElementById('app');
+  if(!slug){ app.innerHTML = '<div class="vacio">Falta el código del negocio en la dirección (ej. gdmenus.com/asadero/cocina).</div>'; return; }
+  entrarConPin(app, 6, 'Pantalla de cocina', async pin => {
+    const r = await api('/api/cocina/entrar', { slug, pin });
+    if(!r.ok) return r.d.error || 'No se pudo entrar';
+    token = r.d.token; try{ localStorage.setItem(LLAVE, token); }catch(e){}
+    arrancar(); return null;
+  });
+  app.querySelector('.pin-caja').insertAdjacentHTML('beforeend', '<div style="color:var(--tenue);font-size:13px;margin-top:14px">Es el mismo PIN de la app del dueño. Sólo se pide una vez en esta pantalla (dura 30 días).</div>');
+}
+
+function arrancar(){
+  document.getElementById('app').innerHTML = `
+    <div class="arriba"><h1 id="nombre">${esc(nombre || 'Cocina')}</h1><span class="que">Cocina</span>
+      <span class="reloj" id="reloj"></span><button id="sonido">🔔</button></div>
+    <div class="alerta mal" id="alerta"></div>
+    <div class="filtros"><button data-f="cocina" class="on" id="fCocina">En cocina</button><button data-f="listo" id="fListo">Listos</button></div>
+    <div class="tablero" id="tablero"><div class="vacio">Cargando…</div></div>`;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    filtro = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); pintar(); });
+  document.getElementById('sonido').onclick = () => { activar(); campana(); };
+  document.getElementById('empezar').style.display = audio ? 'none' : 'grid';
+  traer(); clearInterval(timer); timer = setInterval(traer, 4000);
+}
+
+// ===== sonido y pantalla siempre prendida (el navegador sólo deja después de un toque) =====
+let candado = null;
+async function activar(){
+  try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if(audio.state === 'suspended') await audio.resume(); }catch(e){}
+  try{ if('wakeLock' in navigator && !candado){ candado = await navigator.wakeLock.request('screen'); candado.addEventListener('release', () => candado = null); } }catch(e){}
+  document.getElementById('empezar').style.display = 'none';
+}
+document.getElementById('empezar').onclick = () => { activar(); campana(); };
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && audio) activar(); });
+function campana(){
+  if(!audio) return;
+  ultimaCampana = Date.now();
+  [0, .22, .44].forEach(t => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = t === .22 ? 1175 : 880; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(.35, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .4);
+    o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .45);
+  });
+}
+
+// ===== pedidos =====
+async function traer(){
+  const r = await api('/api/cocina/lista', null, token);
+  const al = document.getElementById('alerta');
+  if(r.status === 401){ token = ''; try{ localStorage.removeItem(LLAVE); }catch(e){} return pedirPin(); }
+  if(!r.ok){
+    if(++sinRed >= 2 && al){ al.textContent = '⚠ Sin internet: los pedidos nuevos no están llegando. Revisa el WiFi.'; al.style.display = 'block'; }
+    return;
+  }
+  sinRed = 0;
+  desfase = new Date(r.d.ahora) - Date.now();
+  nombre = r.d.nombre || ''; prendida = r.d.prendida; pedidos = r.d.pedidos || [];
+  const n = document.getElementById('nombre'); if(n) n.textContent = nombre || 'Cocina';
+  if(al){ al.style.display = prendida ? 'none' : 'block';
+    if(!prendida) al.textContent = '⚠ Los pedidos en línea están APAGADOS. Préndelos en la app del dueño → Mi negocio → Pantalla de cocina.'; }
+  // campana: cuando llega uno nuevo, y cada 30 s mientras haya pedidos sin empezar
+  const nuevos = pedidos.filter(p => p.estado === 'nuevo').map(p => p.id);
+  if(vistos && nuevos.some(id => !vistos.includes(id))) campana();
+  else if(nuevos.length && Date.now() - ultimaCampana > 30000) campana();
+  vistos = pedidos.map(p => p.id);
+  pintar();
+}
+const minutos = iso => Math.max(0, Math.floor((Date.now() + desfase - new Date(iso)) / 60000));
+const hora = iso => new Date(iso).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+function pintar(){
+  const tab = document.getElementById('tablero'); if(!tab) return;
+  const enCocina = pedidos.filter(p => p.estado === 'nuevo' || p.estado === 'preparando');
+  const listos = pedidos.filter(p => p.estado === 'listo').reverse();
+  document.getElementById('fCocina').textContent = `En cocina (${enCocina.length})`;
+  document.getElementById('fListo').textContent = `Listos (${listos.length})`;
+  const lista = filtro === 'cocina' ? enCocina : listos;
+  if(!lista.length){ tab.innerHTML = `<div class="vacio">${filtro === 'cocina' ? 'No hay pedidos pendientes 👍' : 'No hay pedidos listos esperando.'}</div>`; return; }
+  tab.innerHTML = lista.map(p => {
+    const m = minutos(p.creado);
+    const boton = p.estado === 'nuevo' ? `<button class="grande empezar" data-id="${p.id}" data-a="preparando">▶ EMPEZAR</button>`
+      : p.estado === 'preparando' ? `<button class="grande listo" data-id="${p.id}" data-a="listo">✔ LISTO</button>`
+      : `<button class="grande entregar" data-id="${p.id}" data-a="entregado">Entregado</button>`;
+    const atras = p.estado === 'preparando' ? 'nuevo' : p.estado === 'listo' ? 'preparando' : '';
+    return `<div class="orden ${p.estado}">
+      <div class="cab"><span class="num">#${p.num}</span><span class="min ${m >= 15 && p.estado !== 'listo' ? 'tarde' : ''}">${m} min</span></div>
+      <div class="quien"><b>${esc(p.cliente)}</b> · ${hora(p.creado)}<br>
+        <span class="chip ${p.tipo === 'Para comer aquí' ? 'aqui' : ''}">${p.tipo === 'Para comer aquí' ? '🍽 Comer aquí' : '🥡 Para llevar'}</span>${p.idioma === 'en' ? '<span class="chip en">🇺🇸 Habla inglés</span>' : ''}
+        <a href="tel:+1${esc(p.telefono)}">📞 ${esc(telBonito(p.telefono))}</a></div>
+      <ul>${p.lineas.map(l => `<li><b>${l.c}×</b>${esc(l.nombre)}</li>`).join('')}</ul>
+      ${p.nota ? `<div class="nota">📝 ${esc(p.nota)}</div>` : ''}
+      <div class="total">Total ${dinero(p.total)} · paga al recoger</div>
+      ${boton}
+      <div class="chicos">${atras ? `<button data-id="${p.id}" data-a="${atras}">↩ Regresar</button>` : '<span></span>'}<button data-id="${p.id}" data-a="cancelado">✕ Cancelar pedido</button></div>
+    </div>`;
+  }).join('');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  activar();
+  const p = pedidos.find(x => x.id == b.dataset.id); if(!p) return;
+  if(b.dataset.a === 'cancelado' && !await preguntar(`¿Cancelar el pedido #${p.num} de ${p.cliente}?\nEl cliente lo verá como cancelado.`, 'Sí, cancelar', 'No')) return;
+  p.estado = b.dataset.a; pintar();                 // se ve al instante; el servidor confirma en el siguiente repaso
+  const r = await api('/api/cocina/estado', { id: p.id, estado: b.dataset.a }, token);
+  if(!r.ok) aviso(r.d.error || 'No se pudo guardar. Revisa el internet.');
+  traer();
+});
+setInterval(() => { const r = document.getElementById('reloj'); if(r) r.textContent = new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }); }, 1000);
+
+token ? arrancar() : pedirPin();
+</script>
+</body></html>

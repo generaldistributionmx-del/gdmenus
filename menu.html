@@ -3,11 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Menú</title>
 <script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
-<script src="/nube.js?v=5d1a0050"></script>
+<script src="/nube.js?v=f389e247"></script>
 
 <link rel="stylesheet" href="/estilo.css?v=e9feae28">
 <script src="/tema.js?v=131cc939"></script>
-<script src="/idioma.js?v=09f431ce"></script>
+<script src="/idioma.js?v=956a6b7f"></script>
 <style>
 header{text-align:center;padding:48px 16px 10px}
 header h1{margin:0;font-size:34px}
@@ -43,6 +43,12 @@ h2{font-family:Oswald,sans-serif;color:var(--crema);text-transform:uppercase;let
 .contacto a.bt.tel{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
 .contacto .dir{color:var(--texto)}
 #idioma{position:absolute;right:12px;top:12px;background:var(--tarjeta);color:var(--texto);border:1px solid var(--borde);border-radius:18px;padding:6px 12px;font-size:13px;cursor:pointer}
+#miPedido{display:none;margin:0 auto 12px;max-width:420px;background:#25d36622;border:1px solid #25d366;color:var(--texto);border-radius:14px;padding:10px 14px;cursor:pointer;font-weight:600}
+#miPedido b{color:#7ee2a2}
+.seg{text-align:center}.seg .num{font:700 64px Oswald,sans-serif;color:var(--crema);line-height:1;margin:6px 0}
+.pasos{display:flex;justify-content:space-between;gap:6px;margin:18px 0 10px}
+.pasos div{flex:1;padding:10px 4px;border-radius:10px;border:1px solid var(--borde);color:var(--tenue);font-size:13px}
+.pasos div.on{background:#25d366;border-color:#25d366;color:#04230f;font-weight:700}
 .sms{width:100%;background:#2f7cf6;color:#fff;border:0;border-radius:14px;padding:15px;font:700 17px Inter,sans-serif;cursor:pointer;margin-top:8px}
 footer{text-align:center;color:#5d5246;font-size:12px;padding:20px}
 /* barra del pedido */
@@ -70,7 +76,7 @@ dialog#dlgCarne{background:var(--tarjeta);color:var(--texto);border:1px solid va
 <body>
 <a id="inicio" class="btn sec" href="./" style="display:none;position:absolute;left:12px;top:12px;text-decoration:none;padding:6px 12px;font-size:14px">← Inicio</a>
 <button id="idioma" type="button"></button>
-<header><h1 class="titulo" id="nombre">…</h1><div class="cinta" id="lema"></div><div class="contacto" id="contacto"></div></header>
+<header><div id="miPedido"></div><h1 class="titulo" id="nombre">…</h1><div class="cinta" id="lema"></div><div class="contacto" id="contacto"></div></header>
 <div class="barra">
   <input id="buscar" placeholder="Buscar platillo…" autocomplete="off">
   <div class="cats" id="cats"></div>
@@ -104,7 +110,7 @@ function pintarContacto(c){
 // ===== pedido (sólo si el negocio tiene pedidos por WhatsApp) =====
 const LLAVE = 'pedido-' + slug;
 let pedido = {};          // "id" o "id|Carne" -> cantidad
-let cliente = { nombre: '', correo: '', especiales: true, tipo: 'Para llevar', nota: '' };
+let cliente = { nombre: '', telefono: '', correo: '', especiales: true, tipo: 'Para llevar', nota: '' };
 try{ const g = JSON.parse(localStorage.getItem(LLAVE) || '{}'); pedido = g.pedido || {}; cliente = { ...cliente, ...(g.cliente || {}) }; }catch(e){}
 function guardarPedido(){ try{ localStorage.setItem(LLAVE, JSON.stringify({ pedido, cliente })); }catch(e){} }
 // carnes que se pueden escoger para un platillo (sólo las prendidas y las que ese platillo ofrece)
@@ -209,18 +215,22 @@ function abrirPedido(){
     <div class="total"><span>${T('Total')}</span><span>${dinero(t.total)}</span></div>
     <div style="color:var(--tenue);font-size:12px">${T('Más impuestos, si aplican.')} <b>${T('Pagas al recoger')}</b> ${T('(efectivo o tarjeta en la caja).')}</div>
     <label class="lbl">${T('Tu nombre')}</label><input id="pNom" value="${esc(cliente.nombre)}" autocomplete="given-name" placeholder="${T('Para saber de quién es el pedido')}">
+    ${datos.cocina ? `<label class="lbl">${T('Tu teléfono')}</label><input id="pTel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(cliente.telefono)}" placeholder="${T('Por si hay que avisarte algo')}">` : ''}
     <label class="lbl">${T('Tu correo electrónico (opcional)')}</label><input id="pCorreo" type="email" inputmode="email" autocomplete="email" value="${esc(cliente.correo)}" placeholder="${T('tucorreo@ejemplo.com')}">
     <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px;color:var(--tenue);cursor:pointer"><input type="checkbox" id="pEsp" ${cliente.especiales ? 'checked' : ''} style="width:auto;accent-color:#25d366"> ${T('Quiero recibir especiales y promociones por correo')}</label>
     <div class="tipo">${['Para llevar', 'Para comer aquí'].map(o => `<label><input type="radio" name="tipo" value="${o}" ${cliente.tipo === o ? 'checked' : ''}>${T(o)}</label>`).join('')}</div>
     <label class="lbl">${T('Nota (opcional)')}</label><input id="pNota" value="${esc(cliente.nota)}" placeholder="${T('Ej. sin cebolla, salsa aparte')}">
     <div id="pErr" style="color:#ff8a7a;min-height:20px;margin-top:8px"></div>
+    ${datos.cocina ? `<button class="wa" id="pCocina">✅ ${T('Enviar pedido')}</button>` : ''}
+    <div id="pRespaldo" style="${datos.cocina ? 'display:none' : ''}">${datos.whatsapp ? `
+    ${datos.cocina ? `<div style="color:var(--tenue);font-size:13px;margin-top:8px">${T('Mándalo por WhatsApp o mensaje de texto:')}</div>` : ''}
     <button class="wa" id="pEnviar">${T('Enviar pedido por WhatsApp')}</button>
     <button class="sms" id="pTexto">💬 ${T('Enviar por mensaje de texto')}</button>
-    <div style="color:var(--tenue);font-size:12px;text-align:center;margin-top:6px">${T('Usa el que tengas. Los dos le llegan al restaurante.')}</div>
+    <div style="color:var(--tenue);font-size:12px;text-align:center;margin-top:6px">${T('Usa el que tengas. Los dos le llegan al restaurante.')}</div>` : ''}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" id="pSeguir" style="flex:1">${T('Seguir viendo el menú')}</button><button class="btn sec" id="pVaciar" style="color:#ff8a7a">${T('Vaciar')}</button></div>`;
   if(!dlg.open) dlg.showModal();
   const leer = () => { cliente.nombre = dlg.querySelector('#pNom').value.trim(); cliente.nota = dlg.querySelector('#pNota').value.trim();
-                       cliente.correo = dlg.querySelector('#pCorreo').value.trim(); cliente.especiales = dlg.querySelector('#pEsp').checked;
+                       cliente.correo = dlg.querySelector('#pCorreo').value.trim(); const tl = dlg.querySelector('#pTel'); if(tl) cliente.telefono = tl.value.trim(); cliente.especiales = dlg.querySelector('#pEsp').checked;
                        cliente.tipo = (dlg.querySelector('input[name=tipo]:checked') || {}).value || 'Para llevar'; guardarPedido(); };
   dlg.onclick = e => { const m = e.target.closest('[data-mas]'), r = e.target.closest('[data-menos]');
     if(m || r){ leer(); cambiar((m || r).dataset[m ? 'mas' : 'menos'], m ? 1 : -1); if(!totales().piezas){ dlg.close(); return; } abrirPedido(); } };
@@ -234,8 +244,9 @@ function abrirPedido(){
     // el correo se guarda para el negocio (para mandar especiales); si falla, el pedido sigue igual
     if(cliente.correo){ try{ await fetch('/api/cliente', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug, nombre: cliente.nombre, correo: cliente.correo, especiales: cliente.especiales }) }); }catch(e){} }
+    if(por === 'cocina') return mandarACocina(err);
     const ls2 = lineas(), t2 = totales();
-    const texto = [`🧾 *Pedido — ${datos.nombre}*`, `👤 ${cliente.nombre}`, ...(cliente.correo ? [`✉️ ${cliente.correo}${cliente.especiales ? ' (quiere especiales)' : ''}`] : []), `📍 ${cliente.tipo}`, ...(idioma() === 'en' ? ['🇺🇸 Cliente habla inglés'] : []), '',
+    const texto = [`🧾 *Pedido — ${datos.nombre}*`, `👤 ${cliente.nombre}`, ...(cliente.telefono ? [`📞 ${cliente.telefono}`] : []), ...(cliente.correo ? [`✉️ ${cliente.correo}${cliente.especiales ? ' (quiere especiales)' : ''}`] : []), `📍 ${cliente.tipo}`, ...(idioma() === 'en' ? ['🇺🇸 Cliente habla inglés'] : []), '',
       ...ls2.map(l => `• ${l.c} x ${l.nombre} — ${dinero(l.c * l.precio)}`), '',
       `*Total: ${dinero(t2.total)}* (más impuestos si aplican)`,
       ...(cliente.nota ? [`📝 ${cliente.nota}`] : []), '💵 Pago al recoger'].join('\n');
@@ -247,10 +258,77 @@ function abrirPedido(){
       location.href = `sms:+${tel}?&body=${encodeURIComponent(texto.replace(/\*/g, ''))}`;
     } else location.href = `https://wa.me/${datos.whatsapp}?text=${encodeURIComponent(texto)}`;
   };
-  dlg.querySelector('#pEnviar').onclick = () => enviar('whatsapp');
-  dlg.querySelector('#pTexto').onclick = () => enviar('texto');
+  const bt = (s, f) => { const b = dlg.querySelector(s); if(b) b.onclick = f; };
+  bt('#pEnviar', () => enviar('whatsapp'));
+  bt('#pTexto', () => enviar('texto'));
+  bt('#pCocina', () => enviar('cocina'));
 }
-document.getElementById('verPedido').onclick = abrirPedido;
+// ===== pedido directo a la pantalla de cocina =====
+const LLAVE_ULT = 'ultimo-' + slug;
+let ultimo = null;
+try{ ultimo = JSON.parse(localStorage.getItem(LLAVE_ULT) || 'null'); }catch(e){}
+const ESTADOS = { nuevo: 'Recibido', preparando: 'Preparando', listo: '¡Listo para recoger!', entregado: 'Entregado', cancelado: 'Cancelado' };
+async function mandarACocina(err){
+  const tel = String(cliente.telefono || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  if(!/^\d{10}$/.test(tel)){ err.textContent = T('Escribe tu teléfono de 10 números.'); dlg.querySelector('#pTel').focus(); return; }
+  const b = dlg.querySelector('#pCocina'); b.disabled = true; b.textContent = T('Enviando…');
+  let r, d = {};
+  try{
+    r = await fetch('/api/pedido', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      slug, nombre: cliente.nombre, telefono: tel, tipo: cliente.tipo, nota: cliente.nota, idioma: idioma(),
+      lineas: lineas().map(l => ({ id: l.p.id, carne: l.llave.split('|')[1] || '', c: l.c })) }) });
+    d = await r.json();
+  }catch(e){ r = { ok: false }; d = { error: 'Sin conexión. Revisa el internet.' }; }
+  if(!r.ok || !d.num){
+    b.disabled = false; b.textContent = '✅ ' + T('Enviar pedido');
+    err.textContent = T('No se pudo mandar el pedido.') + ' ' + T(d.error || '');
+    const resp = dlg.querySelector('#pRespaldo'); if(resp) resp.style.display = '';
+    return;
+  }
+  ultimo = { id: d.id, clave: d.clave, num: d.num, total: d.total, estado: 'nuevo', hora: Date.now() };
+  try{ localStorage.setItem(LLAVE_ULT, JSON.stringify(ultimo)); }catch(e){}
+  pedido = {}; cliente.nota = ''; guardarPedido(); pintar(); pintarBarra();
+  verSeguimiento();
+}
+function pintarMiPedido(){
+  const el = document.getElementById('miPedido');
+  const vivo = ultimo && Date.now() - ultimo.hora < 8 * 3600e3 && !['entregado', 'cancelado'].includes(ultimo.estado);
+  el.style.display = vivo ? 'block' : 'none';
+  if(vivo) el.innerHTML = `🧾 ${T('Tu pedido')} #${ultimo.num}: <b>${T(ESTADOS[ultimo.estado] || '')}</b>`;
+  if(dlg.open && dlg.dataset.vista === 'seg') verSeguimiento();
+}
+function verSeguimiento(){
+  if(!ultimo) return;
+  const orden = ['nuevo', 'preparando', 'listo'], i = orden.indexOf(ultimo.estado);
+  dlg.dataset.vista = 'seg';
+  dlg.innerHTML = `<div class="seg"><div style="font-size:15px;color:#7ee2a2;font-weight:700">✅ ${T('¡Pedido recibido!')}</div>
+    <div style="color:var(--tenue);margin-top:10px">${T('Tu número de pedido')}</div><div class="num">#${ultimo.num}</div>
+    ${ultimo.estado === 'cancelado' ? `<div style="color:#ff8a7a;font-weight:700;margin:14px 0">${T('Cancelado')}</div>` :
+      `<div class="pasos">${orden.map((k, j) => `<div class="${j <= i ? 'on' : ''}">${T(ESTADOS[k])}</div>`).join('')}</div>`}
+    <div style="color:var(--tenue);font-size:13px">${T('Deja esta página abierta: aquí te avisamos cuando esté listo.')}</div>
+    <div class="total" style="justify-content:center;gap:12px"><span>${T('Total')}</span><span>${dinero(Number(ultimo.total) || 0)}</span></div>
+    <div style="color:var(--tenue);font-size:12px">${T('Más impuestos, si aplican.')} <b>${T('Pagas al recoger')}</b> ${T('(efectivo o tarjeta en la caja).')}</div>
+    <button class="btn sec" id="sCerrar" style="width:100%;margin-top:14px">${T('Seguir viendo el menú')}</button></div>`;
+  if(!dlg.open) dlg.showModal();
+  dlg.onclick = null;
+  dlg.querySelector('#sCerrar').onclick = () => { dlg.close(); dlg.dataset.vista = ''; };
+}
+document.getElementById('miPedido').onclick = verSeguimiento;
+async function revisarMiPedido(){
+  if(!ultimo || ['entregado', 'cancelado'].includes(ultimo.estado) || Date.now() - ultimo.hora > 8 * 3600e3) return;
+  try{
+    const r = await fetch('/api/pedido/ver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: ultimo.id, clave: ultimo.clave }) });
+    const d = await r.json();
+    if(r.ok && d.estado && d.estado !== ultimo.estado){
+      const antes = ultimo.estado; ultimo.estado = d.estado;
+      try{ localStorage.setItem(LLAVE_ULT, JSON.stringify(ultimo)); }catch(e){}
+      if(d.estado === 'listo' && antes !== 'listo' && navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    }
+  }catch(e){}
+  pintarMiPedido();
+}
+setInterval(revisarMiPedido, 8000);
+document.getElementById('verPedido').onclick = () => { dlg.dataset.vista = ''; abrirPedido(); };
 let datosListos = false;
 function textosFijos(){
   document.getElementById('buscar').placeholder = T('Buscar platillo…');
@@ -263,9 +341,10 @@ document.getElementById('idioma').onclick = () => {
   document.getElementById('lema').textContent = T(datos.lema);
   pintarContacto(datos.contacto || {});
   document.querySelectorAll('.cats button').forEach(b => b.textContent = T(b.dataset.c));
-  pintar(); pintarBarra();
+  pintar(); pintarBarra(); pintarMiPedido();
 };
 textosFijos();
+pintarMiPedido(); revisarMiPedido();
 cargar();
 </script>
 </body></html>

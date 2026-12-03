@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mi menú</title>
 <script>window.MENU_NUBE = {url: "https://sbmyrqfbnhxsxtgcqwta.supabase.co", key: "sb_publishable_QbD2uuVLr-ijO5-rIgbILg_tPWhX5kv"};</script>
-<script src="/nube.js?v=5d1a0050"></script>
+<script src="/nube.js?v=f389e247"></script>
 
 <link rel="stylesheet" href="/estilo.css?v=e9feae28">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -252,6 +252,13 @@ function vNegocio(){
         <span class="sw"><input type="checkbox" id="nPed" ${neg.pedidos ? 'checked' : ''}><span></span></span> Recibir pedidos por WhatsApp</label>
       <label>Número de WhatsApp donde te llegan los pedidos</label><input id="nWa" type="tel" inputmode="tel" value="${esc(waBonito(neg.whatsapp))}" placeholder="Ej. 801-555-1234">
       <div style="color:var(--tenue);font-size:12px;margin-top:6px">Al cambiar esto, dale a <b>Guardar cambios</b> abajo.</div></div>
+    <div class="panel"><b>Pantalla de cocina</b>
+      <div style="color:var(--tenue);font-size:13px;margin:4px 0 10px">Los pedidos del menú le caen directo a una tablet o pantalla touch en la cocina, con campana. La cocina toca <b>Empezar → Listo → Entregado</b> y el cliente ve en su cel cómo va su pedido. Préndela sólo cuando la pantalla ya esté en la cocina.</div>
+      <label style="display:flex;align-items:center;gap:12px;margin:0 0 10px;color:var(--texto);cursor:pointer">
+        <span class="sw"><input type="checkbox" id="nCoc" ${neg.cocina ? 'checked' : ''}><span></span></span> Mandar los pedidos a la pantalla de cocina</label>
+      <label>Abre esta dirección en la pantalla de la cocina (entra con tu mismo PIN, una sola vez)</label>
+      <input readonly value="${esc(location.hostname === 'gdmenus.com' ? `gdmenus.com/${slug}/cocina` : `${location.origin}/cocina.html?n=${slug}`)}">
+      <div style="color:var(--tenue);font-size:12px;margin-top:6px">Esto se guarda solo, al momento.</div></div>
     <div class="panel" id="misClientes"><b>Clientes para mandar especiales</b><div style="color:var(--tenue);font-size:13px;margin-top:4px">Cargando…</div></div>
     <div class="panel"><b>Cambiar mi PIN</b><div class="dos" style="margin-top:6px"><div><label>PIN actual</label><input id="pA" type="password" inputmode="numeric" maxlength="6"></div>
     <div><label>PIN nuevo (6 números)</label><input id="pN" type="password" inputmode="numeric" maxlength="6"></div></div>
@@ -261,6 +268,17 @@ function vNegocio(){
   cargarClientes();
   document.getElementById('nPed').onchange = e => { neg.pedidos = e.target.checked; cambios(); };
   document.getElementById('nWa').oninput = e => { neg.whatsapp = e.target.value; cambios(); };
+  document.getElementById('nCoc').onchange = async e => {
+    const on = e.target.checked;
+    if(on && !await preguntar('¿Ya está la pantalla en la cocina con la dirección abierta?\nDesde ahorita los pedidos le llegan a la pantalla (ya no a WhatsApp).', 'Sí, prender')){ e.target.checked = false; return; }
+    const r = await api('/api/dueno/cocina', { prendida: on }, token);
+    if(!r.ok){ e.target.checked = !on; return aviso(r.d.error || 'No se pudo'); }
+    // se guardó en el servidor: lo mismo aquí, sin marcarlo como "cambio sin guardar"
+    const o = JSON.parse(original); neg.cocina = o.cocina = on;
+    if(on){ neg.pedidos = o.pedidos = true; document.getElementById('nPed').checked = true; }
+    original = JSON.stringify(o); cambios();
+    aviso(on ? 'Pantalla de cocina prendida' : 'Pantalla de cocina apagada: los pedidos vuelven a WhatsApp');
+  };
   document.getElementById('pOk').onclick = async () => {
     const r = await api('/api/dueno/cambiar-pin', { actual: document.getElementById('pA').value, nuevo: document.getElementById('pN').value }, token);
     aviso(r.ok ? 'PIN cambiado' : (r.d.error || 'No se pudo')); if(r.ok){ document.getElementById('pA').value=''; document.getElementById('pN').value=''; }
