@@ -60,7 +60,7 @@ h1{font:700 34px/1.05 Oswald,sans-serif;margin:0;color:#fff}
 // Personas con tarjeta: gdmenus.com/tarjeta?p=<clave>. Para agregar a alguien, se agrega aquí.
 const PERSONAS = {
   vida: { nombre: 'Vida Rojas', cargo: 'GD Menús · Ventas y atención a clientes', tel: '3856269688',
-          calle: '1950 S 900 W, Suite 4', ciudad: 'Salt Lake City', estado: 'UT', zip: '84104' },
+          calle: '1950 S 900 W, Suite S4', ciudad: 'Salt Lake City', estado: 'UT', zip: '84104' },
 };
 const clave = (new URLSearchParams(location.search).get('p') || 'vida').toLowerCase();
 const yo = PERSONAS[clave] || PERSONAS.vida;
