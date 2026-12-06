@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tarjeta · GD Menús</title>
+<meta name="description" content="Tarjeta digital de GD Menús: menús con QR, menú en tus teles y pedidos directo a tu cocina.">
+<meta property="og:title" content="GD Menús · Tarjeta digital">
+<meta property="og:description" content="Menús con QR, menú en tus teles y pedidos directo a tu cocina. Toca para guardar el contacto.">
+<meta property="og:image" content="https://gdmenus.com/fotos/asadero-gd/tele1.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--fondo:#0b0806;--tarjeta:#1a120d;--borde:#3a2a1c;--rojo:#b3261e;--crema:#f1dcb4;--naranja:#f07a1f;--texto:#f5efe6;--tenue:#b9ab98;--verde:#25d366}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(600px 380px at 85% 0%,#b3261e33,transparent 60%),radial-gradient(500px 340px at 0% 100%,#f07a1f22,transparent 60%),var(--fondo);
+  color:var(--texto);font-family:Inter,system-ui,sans-serif;display:flex;justify-content:center;padding:22px 16px 40px}
+.t{width:100%;max-width:420px}
+.cara{background:linear-gradient(160deg,#241811,#120c08);border:1px solid var(--borde);border-radius:24px;padding:26px 22px;box-shadow:0 24px 60px #000b;position:relative;overflow:hidden}
+.cara:before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--rojo),var(--naranja))}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .m{width:44px;height:44px;border-radius:11px;background:var(--rojo);display:grid;place-items:center;font-family:Rye,serif;color:#fff;font-size:19px}
+.logo span{font-family:Rye,serif;font-size:24px;color:var(--crema)}
+.av{width:96px;height:96px;border-radius:50%;margin:24px 0 12px;background:linear-gradient(135deg,var(--rojo),var(--naranja));display:grid;place-items:center;
+  font:700 38px Oswald,sans-serif;color:#fff;border:3px solid #ffffff22}
+h1{font:700 34px/1.05 Oswald,sans-serif;margin:0;color:#fff}
+.cargo{color:var(--naranja);font:600 15px Inter,sans-serif;margin-top:6px;letter-spacing:.3px}
+.lema{color:var(--tenue);font-size:15px;line-height:1.45;margin:14px 0 18px}
+.btn{display:flex;align-items:center;gap:12px;width:100%;border-radius:14px;padding:14px 16px;font:700 16px Inter,sans-serif;text-decoration:none;margin-top:10px;border:0;cursor:pointer;color:var(--texto);background:#ffffff0d;border:1px solid #ffffff18}
+.btn .i{font-size:20px;width:24px;text-align:center}
+.btn small{display:block;font-weight:500;color:var(--tenue);font-size:13px}
+.btn.wa{background:var(--verde);color:#04230f;border:0}.btn.wa small{color:#0b4a22}
+.btn.guarda{background:var(--crema);color:#241811;border:0}.btn.guarda small{color:#6b5440}
+.qr{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:18px;margin-top:14px;text-align:center}
+#qr{background:#fff;display:inline-block;padding:10px;border-radius:12px;margin:10px 0 6px}
+.qr p{margin:0;color:var(--tenue);font-size:14px}
+.pie{text-align:center;color:#6d6153;font-size:12px;margin-top:16px}
+.aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;display:none}
+</style></head>
+<body><div class="t">
+  <div class="cara">
+    <div class="logo"><div class="m">GD</div><span>GD Menús</span></div>
+    <div class="av" id="av">VR</div>
+    <h1 id="nombre">…</h1>
+    <div class="cargo" id="cargo"></div>
+    <p class="lema">Menús con QR, tu menú en las teles y pedidos directo a tu cocina. Cambias un precio desde tu celular y se cambia en todos lados.</p>
+    <a class="btn wa" id="bWa" target="_blank" rel="noopener"><span class="i">💬</span><span>WhatsApp<small id="tWa"></small></span></a>
+    <a class="btn" id="bTel"><span class="i">📞</span><span>Llamar<small id="tTel"></small></span></a>
+    <button class="btn guarda" id="bGuardar"><span class="i">👤</span><span>Guardar contacto<small>Se agrega a tus contactos</small></span></button>
+    <a class="btn" href="/presentacion"><span class="i">▶️</span><span>Ver la presentación<small>Qué hacemos, en 1 minuto</small></span></a>
+    <a class="btn" href="/a" target="_blank" rel="noopener"><span class="i">📱</span><span>Probar un menú de ejemplo<small>Así lo ven tus clientes</small></span></a>
+    <a class="btn" href="/"><span class="i">🌐</span><span>gdmenus.com<small>Planes y precios</small></span></a>
+    <button class="btn" id="bCompartir"><span class="i">📤</span><span>Compartir esta tarjeta<small>Mándala por WhatsApp o mensaje</small></span></button>
+  </div>
+  <div class="qr"><b style="color:var(--crema)">Escanea para guardar esta tarjeta</b><br><div id="qr"></div><p id="url"></p></div>
+  <div class="pie">GD Menús · General Distribution</div>
+</div>
+<div class="aviso" id="aviso"></div>
+<script>
+// Personas con tarjeta: gdmenus.com/tarjeta?p=<clave>. Para agregar a alguien, se agrega aquí.
+const PERSONAS = {
+  vida: { nombre: 'Vida Rojas', cargo: 'GD Menús · Ventas y atención a clientes', tel: '3856269688' },
+};
+const clave = (new URLSearchParams(location.search).get('p') || 'vida').toLowerCase();
+const yo = PERSONAS[clave] || PERSONAS.vida;
+const telBonito = t => `(${t.slice(0,3)}) ${t.slice(3,6)}-${t.slice(6)}`;
+const iniciales = yo.nombre.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+document.title = yo.nombre + ' · GD Menús';
+document.getElementById('nombre').textContent = yo.nombre;
+document.getElementById('cargo').textContent = yo.cargo;
+document.getElementById('av').textContent = iniciales;
+document.getElementById('tWa').textContent = telBonito(yo.tel);
+document.getElementById('tTel').textContent = telBonito(yo.tel);
+document.getElementById('bWa').href = `https://wa.me/1${yo.tel}?text=${encodeURIComponent('Hola ' + yo.nombre.split(' ')[0] + ', vi tu tarjeta de GD Menús y quiero información.')}`;
+document.getElementById('bTel').href = `tel:+1${yo.tel}`;
+const urlTarjeta = `${location.origin}/tarjeta?p=${clave}`;
+document.getElementById('url').textContent = urlTarjeta.replace(/^https?:\/\//, '');
+if(window.QRCode) new QRCode(document.getElementById('qr'), { text: urlTarjeta, width: 180, height: 180 });
+const aviso = t => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; setTimeout(() => a.style.display = 'none', 2500); };
+
+// Guardar contacto: archivo vCard que el celular abre y agrega a los contactos
+document.getElementById('bGuardar').onclick = () => {
+  const [nom, ...ap] = yo.nombre.split(' ');
+  const vcf = ['BEGIN:VCARD', 'VERSION:3.0', `N:${ap.join(' ')};${nom};;;`, `FN:${yo.nombre}`, 'ORG:GD Menús', `TITLE:${yo.cargo}`,
+    `TEL;TYPE=CELL:+1${yo.tel}`, 'URL:https://gdmenus.com', `NOTE:Menús con QR, menú en tus teles y pedidos directo a tu cocina. Tarjeta: ${urlTarjeta}`, 'END:VCARD'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard' }));
+  a.download = yo.nombre.replace(/\s+/g, '-') + '-GD-Menus.vcf';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+document.getElementById('bCompartir').onclick = async () => {
+  const texto = `${yo.nombre} · GD Menús — menús con QR, menú en tus teles y pedidos directo a tu cocina.`;
+  if(navigator.share){ try{ await navigator.share({ title: yo.nombre + ' · GD Menús', text: texto, url: urlTarjeta }); return; }catch(e){ return; } }
+  try{ await navigator.clipboard.writeText(urlTarjeta); aviso('Link copiado'); }catch(e){ prompt('Copia el link:', urlTarjeta); }
+};
+</script>
+</body></html>
