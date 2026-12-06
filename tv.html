@@ -56,7 +56,8 @@ escalar(); setInterval(escalar, 5000);
   leer().then(t => { mio = t; });
   setInterval(() => leer().then(t => { if(t && mio && t !== mio) location.reload(); }), 180000); })();
 // Letrerito de diagnóstico los primeros 60 s (o siempre con ?debug=1), para ver en una foto qué medidas da la tele.
-(function(){ const d = document.createElement('div'); d.id = 'diag';
+(function(){ if(window.top !== window && !q.get('debug')) return;   // dentro de otra página (portada, presentación, app del dueño) no se enseña
+  const d = document.createElement('div'); d.id = 'diag';
   d.style.cssText = 'position:fixed;right:6px;bottom:4px;z-index:99;font:12px monospace;color:#888;background:#000a;padding:2px 6px;border-radius:4px';
   document.body.appendChild(d); escalar(); if(!q.get('debug')) setTimeout(() => d.remove(), 60000); })();
 function modoImagenes(){ return datos.tv_modo === 'imagenes' && datos.tv_imagenes && datos.tv_imagenes.length; }
