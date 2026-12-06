@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GD Menús · Presentación</title>
+<meta name="description" content="Tu menú digital que vende: QR en las mesas, menú en tus teles, pedidos directo a tu cocina o WhatsApp. Lo cambias todo desde tu celular.">
+<meta property="og:title" content="GD Menús · Tu menú digital que vende">
+<meta property="og:description" content="QR en las mesas, menú en tus teles y pedidos directo a tu cocina. Sin comisiones por pedido.">
+<meta property="og:image" content="https://gdmenus.com/fotos/asadero-gd/tele1.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0806;--tarjeta:#1a120d;--borde:#3a2a1c;--rojo:#b3261e;--crema:#f1dcb4;--naranja:#f07a1f;--texto:#f5efe6;--tenue:#b9ab98;--verde:#25d366}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);font-family:Inter,system-ui,sans-serif}
+main{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+section{min-height:100dvh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:70px 22px 90px;position:relative;
+  background:radial-gradient(700px 420px at 90% 0%,#b3261e2e,transparent 60%),radial-gradient(600px 380px at 0% 100%,#f07a1f1f,transparent 60%),var(--fondo)}
+.caja{max-width:560px;width:100%;margin:0 auto}
+.num{position:absolute;top:18px;right:18px;font:700 13px Oswald,sans-serif;color:var(--tenue);letter-spacing:2px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .m{width:46px;height:46px;border-radius:11px;background:var(--rojo);display:grid;place-items:center;font-family:Rye,serif;color:#fff;font-size:20px}
+.logo span{font-family:Rye,serif;font-size:26px;color:var(--crema)}
+.eti{font:700 13px Oswald,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--naranja);margin-bottom:10px}
+h1{font:700 clamp(38px,10vw,60px)/1.03 Oswald,sans-serif;margin:18px 0 14px;color:#fff}
+h1 em,h2 em{font-style:normal;color:var(--naranja)}
+h2{font:700 clamp(30px,8vw,44px)/1.08 Oswald,sans-serif;margin:0 0 14px;color:var(--crema)}
+p{font-size:18px;line-height:1.5;color:var(--tenue);margin:0 0 14px}
+.lista{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.lista li{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:13px 14px;font-size:17px;display:flex;gap:12px;align-items:flex-start}
+.lista li b{color:var(--crema)}
+.lista .i{font-size:22px;line-height:1}
+.cuatro{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.cuatro div{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:16px 14px}
+.cuatro .i{font-size:30px}
+.cuatro b{display:block;margin:8px 0 4px;color:var(--crema);font-size:17px}
+.cuatro small{color:var(--tenue);font-size:14px;line-height:1.35;display:block}
+.cel{width:220px;height:440px;margin:6px auto 0;border:9px solid #222;border-radius:32px;overflow:hidden;background:#000;box-shadow:0 20px 50px #000c}
+.cel iframe{width:375px;height:752px;border:0;transform:scale(.538);transform-origin:0 0}
+.tele{width:100%;aspect-ratio:16/9;border:8px solid #1c1c1c;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 20px 50px #000c;margin:4px 0 16px}
+.tele iframe{width:100%;height:100%;border:0;pointer-events:none}
+.real{border:2px solid var(--naranja);border-radius:18px;overflow:hidden;background:var(--tarjeta)}
+.real img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.real div{padding:14px 16px}
+.planes{display:grid;gap:10px}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:14px 16px}
+.plan.top{border:2px solid var(--naranja)}
+.plan b{color:var(--crema);font-size:17px}.plan small{display:block;color:var(--tenue);font-size:13px;margin-top:2px}
+.plan .p{font:700 28px Oswald,sans-serif;color:var(--naranja);white-space:nowrap;text-align:right}
+.plan .p span{display:block;font:500 12px Inter,sans-serif;color:var(--tenue)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border-radius:14px;padding:16px;font:700 18px Inter,sans-serif;text-decoration:none;margin-top:12px}
+.btn.wa{background:var(--verde);color:#04230f}
+.btn.sec{border:1.5px solid var(--crema);color:var(--crema)}
+.pasos{counter-reset:p;display:grid;gap:10px;margin:6px 0 10px}
+.pasos div{counter-increment:p;display:flex;gap:12px;align-items:center;background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:12px 14px;font-size:16px}
+.pasos div:before{content:counter(p);flex:none;width:34px;height:34px;border-radius:50%;background:var(--rojo);color:#fff;display:grid;place-items:center;font:700 17px Oswald,sans-serif}
+.baja{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:var(--tenue);font-size:14px;animation:sube 1.6s infinite}
+@keyframes sube{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-6px);opacity:1}}
+.puntos{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:grid;gap:7px;z-index:5}
+.puntos a{width:7px;height:7px;border-radius:50%;background:#ffffff40;display:block}
+.puntos a.on{background:var(--naranja);height:18px;border-radius:4px}
+.wa-flota{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:6;background:var(--verde);color:#04230f;text-decoration:none;font-weight:700;border-radius:999px;padding:11px 20px;box-shadow:0 10px 28px #000a;display:none;white-space:nowrap}
+@media (min-width:900px){.cel{width:260px;height:520px}.cel iframe{transform:scale(.638)}}
+</style></head>
+<body>
+<nav class="puntos" id="puntos"></nav>
+<main id="main">
+
+<section id="s1"><div class="caja">
+  <div class="logo"><div class="m">GD</div><span>GD Menús</span></div>
+  <h1>Tu menú digital<br><em>que vende.</em></h1>
+  <p>Menú con QR en las mesas, menú en tus teles y pedidos directo a tu cocina. Todo lo cambias desde tu celular.</p>
+  <p style="color:var(--crema)">Hecho por <b>General Distribution</b>, para negocios de comida.</p>
+</div><div class="baja">Desliza hacia arriba ↑</div></section>
+
+<section id="s2"><div class="num">2 / 9</div><div class="caja">
+  <div class="eti">El problema</div>
+  <h2>¿Te suena conocido?</h2>
+  <ul class="lista">
+    <li><span class="i">🖨️</span><span>Subes un precio y <b>tus menús impresos ya no sirven.</b></span></li>
+    <li><span class="i">😤</span><span>Se acaba algo y el cliente <b>lo pide de todos modos.</b></span></li>
+    <li><span class="i">📺</span><span>Las teles del negocio enseñan <b>un menú viejo</b> o están apagadas.</span></li>
+    <li><span class="i">💸</span><span>Las apps de delivery te <b>cobran comisión por cada pedido.</b></span></li>
+    <li><span class="i">🗣️</span><span>Clientes que hablan inglés <b>no entienden tu menú.</b></span></li>
+  </ul>
+</div></section>
+
+<section id="s3"><div class="num">3 / 9</div><div class="caja">
+  <div class="eti">La solución</div>
+  <h2>Un solo sistema, <em>todo conectado</em></h2>
+  <div class="cuatro">
+    <div><span class="i">📱</span><b>Menú con QR</b><small>Con fotos, en español e inglés. El cliente escanea en la mesa.</small></div>
+    <div><span class="i">📺</span><b>Menú en tus teles</b><small>Usamos las teles que ya tienes. Rotan solas.</small></div>
+    <div><span class="i">🛒</span><b>Pedidos</b><small>El cliente arma su pedido y escoge la carne. Paga al recoger.</small></div>
+    <div><span class="i">👨‍🍳</span><b>Pantalla de cocina</b><small>Los pedidos llegan directo a una tablet en tu cocina.</small></div>
+  </div>
+  <p style="margin-top:16px">Cambias un precio <b style="color:var(--crema)">una vez</b> y se cambia en el QR y en todas tus teles.</p>
+</div></section>
+
+<section id="s4"><div class="num">4 / 9</div><div class="caja">
+  <div class="eti">Así lo ve tu cliente</div>
+  <h2>Escanea, escoge y pide</h2>
+  <div class="cel"><iframe data-src="/menu.html?n=a" title="Menú de ejemplo" loading="lazy"></iframe></div>
+  <p style="text-align:center;margin-top:12px;font-size:15px">👆 Es real: muévelo con el dedo.<br>En inglés si el celular del cliente está en inglés.</p>
+</div></section>
+
+<section id="s5"><div class="num">5 / 9</div><div class="caja">
+  <div class="eti">Tus teles</div>
+  <h2>Tu menú en pantalla, <em>siempre al día</em></h2>
+  <div class="tele"><iframe data-src="/tv.html?n=a&tv=1" title="Tele de ejemplo" scrolling="no"></iframe></div>
+  <ul class="lista">
+    <li><span class="i">🎨</span><span>Usamos <b>tu propio diseño</b> (Canva) o lo armamos con tus fotos.</span></li>
+    <li><span class="i">💲</span><span>Cambias el precio en tu celular y <b>la tele se actualiza sola.</b></span></li>
+    <li><span class="i">🚫</span><span>Se acabó algo: lo apagas y en la tele sale <b>AGOTADO.</b></span></li>
+  </ul>
+</div></section>
+
+<section id="s6"><div class="num">6 / 9</div><div class="caja">
+  <div class="eti">Tú tienes el control</div>
+  <h2>Todo desde tu celular, <em>con tu PIN</em></h2>
+  <ul class="lista">
+    <li><span class="i">💲</span><span><b>Cambia precios</b> en segundos.</span></li>
+    <li><span class="i">🔘</span><span><b>Apaga y prende</b> platillos y carnes.</span></li>
+    <li><span class="i">📷</span><span><b>Cambia fotos</b> y nombres.</span></li>
+    <li><span class="i">🧾</span><span>Recibe <b>pedidos con nombre, total y nota</b> ("sin cebolla").</span></li>
+    <li><span class="i">✉️</span><span>Junta <b>los correos de tus clientes</b> para mandar especiales.</span></li>
+    <li><span class="i">🔳</span><span>Tu <b>QR listo para imprimir</b> y compartir.</span></li>
+  </ul>
+</div></section>
+
+<section id="s7"><div class="num">7 / 9</div><div class="caja">
+  <div class="eti">Ya funciona</div>
+  <h2>Lo usamos en <em>nuestro propio restaurante</em></h2>
+  <div class="real"><img src="/fotos/asadero-gd/tele2.jpg" alt="Menú de El Asadero en la tele" loading="lazy">
+    <div><b style="color:var(--crema);font-size:18px">El Asadero · Mesa Mall, Grand Junction</b>
+    <p style="margin:6px 0 0;font-size:16px">4 teles con el menú, QR en las mesas y los pedidos llegando a la tablet de la cocina.</p></div></div>
+  <a class="btn sec" href="https://gdmenus.com/asadero" target="_blank" rel="noopener">Ver el menú de El Asadero →</a>
+</div></section>
+
+<section id="s8"><div class="num">8 / 9</div><div class="caja">
+  <div class="eti">Planes</div>
+  <h2>Pagas al mes, <em>sin contratos largos</em></h2>
+  <div class="planes">
+    <div class="plan"><div><b>📱 Menú QR</b><small>Menú con fotos + QR para tus mesas</small></div><div class="p">$29<span>al mes</span></div></div>
+    <div class="plan top"><div><b>📺 QR + Teles</b><small>Todo lo del QR + hasta 4 teles</small></div><div class="p">$69<span>al mes</span></div></div>
+    <div class="plan"><div><b>🛒 Pedidos</b><small>QR + teles + pedidos de tus clientes</small></div><div class="p">$99<span>al mes</span></div></div>
+    <div class="plan"><div><b>⭐ Completo</b><small>Todo, teles sin límite y te capturamos el menú</small></div><div class="p">$125<span>al mes</span></div></div>
+  </div>
+  <p style="margin-top:12px;font-size:14px">Más una instalación de una sola vez. Nosotros subimos tu menú y conectamos tus teles. <b style="color:var(--crema)">Sin comisión por pedido.</b></p>
+</div></section>
+
+<section id="s9"><div class="num">9 / 9</div><div class="caja">
+  <div class="eti">Empecemos</div>
+  <h2>Listo en <em>3 pasos</em></h2>
+  <div class="pasos">
+    <div>Nos mandas una foto de tu menú o tu diseño de Canva.</div>
+    <div>Subimos tus platillos, precios y fotos, y conectamos tus teles.</div>
+    <div>Te damos tu QR y tu PIN. ¡Tú lo manejas!</div>
+  </div>
+  <a class="btn wa" href="https://wa.me/13856269688?text=Hola%2C%20vi%20la%20presentaci%C3%B3n%20de%20GD%20Men%C3%BAs%20y%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">💬 Escríbenos por WhatsApp</a>
+  <a class="btn sec" href="tel:+13856269688">📞 Llámanos: 385-626-9688</a>
+  <a class="btn sec" href="https://gdmenus.com" style="border-color:#ffffff30;color:var(--tenue)">gdmenus.com</a>
+</div></section>
+
+</main>
+<a class="wa-flota" id="waFlota" href="https://wa.me/13856269688?text=Hola%2C%20vi%20la%20presentaci%C3%B3n%20de%20GD%20Men%C3%BAs%20y%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">💬 Quiero mi menú</a>
+<script>
+// puntitos a la derecha + cargar los ejemplos en vivo sólo cuando se ven (para que abra rápido en el celular)
+const secs = [...document.querySelectorAll('section')], puntos = document.getElementById('puntos'), flota = document.getElementById('waFlota');
+puntos.innerHTML = secs.map(s => `<a href="#${s.id}" aria-label="Ir a ${s.id}"></a>`).join('');
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if(!e.isIntersecting) return;
+  const i = secs.indexOf(e.target);
+  puntos.querySelectorAll('a').forEach((a, k) => a.classList.toggle('on', k === i));
+  flota.style.display = (i > 0 && i < secs.length - 1) ? 'block' : 'none';
+  e.target.querySelectorAll('iframe[data-src]').forEach(f => { f.src = f.dataset.src; f.removeAttribute('data-src'); });
+}), { threshold: 0.55 });
+secs.forEach(s => obs.observe(s));
+</script>
+</body></html>
