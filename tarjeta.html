@@ -45,6 +45,7 @@ h1{font:700 34px/1.05 Oswald,sans-serif;margin:0;color:#fff}
     <p class="lema">Menús con QR, tu menú en las teles y pedidos directo a tu cocina. Cambias un precio desde tu celular y se cambia en todos lados.</p>
     <a class="btn wa" id="bWa" target="_blank" rel="noopener"><span class="i">💬</span><span>WhatsApp<small id="tWa"></small></span></a>
     <a class="btn" id="bTel"><span class="i">📞</span><span>Llamar<small id="tTel"></small></span></a>
+    <a class="btn" id="bMapa" target="_blank" rel="noopener"><span class="i">📍</span><span>Cómo llegar<small id="tDir"></small></span></a>
     <button class="btn guarda" id="bGuardar"><span class="i">👤</span><span>Guardar contacto<small>Se agrega a tus contactos</small></span></button>
     <a class="btn" href="/presentacion"><span class="i">▶️</span><span>Ver la presentación<small>Qué hacemos, en 1 minuto</small></span></a>
     <a class="btn" href="/a" target="_blank" rel="noopener"><span class="i">📱</span><span>Probar un menú de ejemplo<small>Así lo ven tus clientes</small></span></a>
@@ -58,7 +59,8 @@ h1{font:700 34px/1.05 Oswald,sans-serif;margin:0;color:#fff}
 <script>
 // Personas con tarjeta: gdmenus.com/tarjeta?p=<clave>. Para agregar a alguien, se agrega aquí.
 const PERSONAS = {
-  vida: { nombre: 'Vida Rojas', cargo: 'GD Menús · Ventas y atención a clientes', tel: '3856269688' },
+  vida: { nombre: 'Vida Rojas', cargo: 'GD Menús · Ventas y atención a clientes', tel: '3856269688',
+          calle: '1950 S 900 W, Suite 4', ciudad: 'Salt Lake City', estado: 'UT', zip: '84104' },
 };
 const clave = (new URLSearchParams(location.search).get('p') || 'vida').toLowerCase();
 const yo = PERSONAS[clave] || PERSONAS.vida;
@@ -72,6 +74,10 @@ document.getElementById('tWa').textContent = telBonito(yo.tel);
 document.getElementById('tTel').textContent = telBonito(yo.tel);
 document.getElementById('bWa').href = `https://wa.me/1${yo.tel}?text=${encodeURIComponent('Hola ' + yo.nombre.split(' ')[0] + ', vi tu tarjeta de GD Menús y quiero información.')}`;
 document.getElementById('bTel').href = `tel:+1${yo.tel}`;
+const dir = yo.calle ? `${yo.calle}, ${yo.ciudad}, ${yo.estado} ${yo.zip}` : '';
+if(dir){ document.getElementById('tDir').textContent = dir;
+  document.getElementById('bMapa').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dir); }
+else document.getElementById('bMapa').remove();
 const urlTarjeta = `${location.origin}/tarjeta?p=${clave}`;
 document.getElementById('url').textContent = urlTarjeta.replace(/^https?:\/\//, '');
 if(window.QRCode) new QRCode(document.getElementById('qr'), { text: urlTarjeta, width: 180, height: 180 });
@@ -81,7 +87,7 @@ const aviso = t => { const a = document.getElementById('aviso'); a.textContent =
 document.getElementById('bGuardar').onclick = () => {
   const [nom, ...ap] = yo.nombre.split(' ');
   const vcf = ['BEGIN:VCARD', 'VERSION:3.0', `N:${ap.join(' ')};${nom};;;`, `FN:${yo.nombre}`, 'ORG:GD Menús', `TITLE:${yo.cargo}`,
-    `TEL;TYPE=CELL:+1${yo.tel}`, 'URL:https://gdmenus.com', `NOTE:Menús con QR, menú en tus teles y pedidos directo a tu cocina. Tarjeta: ${urlTarjeta}`, 'END:VCARD'].join('\r\n');
+    `TEL;TYPE=CELL:+1${yo.tel}`, ...(yo.calle ? [`ADR;TYPE=WORK:;;${yo.calle};${yo.ciudad};${yo.estado};${yo.zip};USA`] : []), 'URL:https://gdmenus.com', `NOTE:Menús con QR, menú en tus teles y pedidos directo a tu cocina. Tarjeta: ${urlTarjeta}`, 'END:VCARD'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard' }));
   a.download = yo.nombre.replace(/\s+/g, '-') + '-GD-Menus.vcf';
